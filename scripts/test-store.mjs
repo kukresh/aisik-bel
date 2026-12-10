@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import {normalizeCart, changeQuantity, totalCents} from '../public/cart.js';
+const catalog=JSON.parse(readFileSync(new URL('../public/store-products.json',import.meta.url),'utf8'));
+const {products}=catalog;
+const cart=normalizeCart([{id:'ac-1',quantity:2},{id:'ac-2',quantity:1},{id:'missing',quantity:2},{id:'ac-3',quantity:-3},{id:'ac-4',quantity:1.5}],products);
+assert.deepEqual(cart,[{id:'ac-1',quantity:2},{id:'ac-2',quantity:1}]);
+assert.equal(totalCents(cart,products),416200);
+assert.equal(totalCents(changeQuantity(cart,'ac-1',0,products),products),112200);
+assert.equal(normalizeCart([{id:'ac-1',quantity:19},{id:'ac-1',quantity:19}],products)[0].quantity,20);
+assert.deepEqual(normalizeCart({id:'ac-1',quantity:1},products),[]);
+const js=ts.transpileModule(readFileSync(new URL('../lib/order.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText;
+const module={exports:{}};
+vm.runInNewContext(js,{module,exports:module.exports,require:(name)=>{assert.equal(name,'../public/store-products.json');return catalog;}});
+const {quoteOrder}=module.exports;
+assert.equal(quoteOrder([{id:'ac-1',quantity:2,price:1}]).totalCents,304000,'Server must ignore a forged client price');
+for(const items of [[],[{id:'fake',quantity:1}],[{id:'ac-1',quantity:-1}],[{id:'ac-1',quantity:1.5}],[{id:'ac-1',quantity:21}],[{id:'ac-1',quantity:1},{id:'ac-1',quantity:1}]])assert.throws(()=>quoteOrder(items));
+const orderable=products.filter(p=>p.price>0&&p.availability!=='out_of_stock');
+const biggest=quoteOrder([...orderable].sort((a,b)=>(b.model.length+b.brand.length)-(a.model.length+a.brand.length)).slice(0,12).map(p=>({id:p.id,quantity:20})));
+assert.throws(()=>quoteOrder(orderable.slice(0,13).map(p=>({id:p.id,quantity:1}))));
+for(const p of products.filter(p=>p.price===null||p.availability==='out_of_stock').slice(0,20))assert.throws(()=>quoteOrder([{id:p.id,quantity:1}]));
+assert.ok(biggest.lines.map(p=>`${p.brand} ${p.model} ×${p.quantity} — ${(p.lineTotalCents/100).toFixed(2)} BYN`).join('\n').length+263<4000,'Largest order must fit the persisted lead');
+console.log('PASS: cart persistence validation, quantities, money, forged prices, invalid orders, complete largest order.');
+
+assert.equal(new Set(products.map(p=>p.id)).size,products.length);
+assert.ok(products.every(p=>p.price===null||p.price>0));
+assert.ok(products.every(p=>p.currency==='BYN'&&p.productType&&p.availability));
+const seen=[];
+for(let page=1;page<=Math.ceil(products.length/24);page++){
+ const path=page===1?'site-content/catalog/index.html':`site-content/catalog/page/${page}/index.html`;
+ const html=readFileSync(path,'utf8');
+ const ids=[...html.matchAll(/<article class="product" id="([^"]+)"/g)].map(m=>m[1]);
+ assert.ok(ids.length<=24&&ids.length>0);seen.push(...ids);
+ assert.ok(!html.includes('__CATALOG_')&&!html.includes('__PRODUCT_CARDS__'));
+ assert.ok(!/onliner|Русклимат|Дилер|дилерская|поставщик/i.test(html));
+}
+assert.equal(seen.length,products.length);assert.equal(new Set(seen).size,products.length);
+console.log(`PASS: all ${products.length} models appear exactly once across catalogue pages; retail-only public output; unavailable and unpriced items cannot be ordered.`);

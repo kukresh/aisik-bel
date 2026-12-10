@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://minsk-air-studio.kukresh.chatgpt.site/sitemap.xml

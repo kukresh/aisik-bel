@@ -1,0 +1,16 @@
+# Айсик Бел
+
+> Подбор кондиционеров и оборудования систем кондиционирования в Минске и Минском районе.
+
+- [Каталог](https://minsk-air-studio.kukresh.chatgpt.site/catalog): 1977 моделей и компонентов, 31 бренд. Розничные цены BYN.
+- [Бренды](https://minsk-air-studio.kukresh.chatgpt.site/brands)
+- [Данные каталога](https://minsk-air-studio.kukresh.chatgpt.site/store-products.json)
+- [Факты о компании и каталоге](https://minsk-air-studio.kukresh.chatgpt.site/site-facts.json)
+- [Вопросы и ответы](https://minsk-air-studio.kukresh.chatgpt.site/faq)
+- [Как выбрать](https://minsk-air-studio.kukresh.chatgpt.site/kak-vybrat)
+- [Установка](https://minsk-air-studio.kukresh.chatgpt.site/ustanovka)
+- [Цены и наличие](https://minsk-air-studio.kukresh.chatgpt.site/o-cenah)
+- [Контакты](https://minsk-air-studio.kukresh.chatgpt.site/contacts): запрос обратного звонка.
+- [Условия заказа](https://minsk-air-studio.kukresh.chatgpt.site/offer)
+
+Прайсы прочитаны 10.12.2026. Дата исходных данных у каждой модели может быть раньше. Наличие по прайсу требует подтверждения. Отдельные блоки не являются готовой системой. Цена по запросу не означает нулевую стоимость. Монтаж и доставка отдельно. Подбор бесплатный и не обязывает к покупке.

@@ -1,0 +1,12 @@
+# Айсик Бел
+
+> Подбор кондиционеров для Минска и Минского района.
+
+- [Каталог](https://minsk-air-studio.kukresh.chatgpt.site/catalog/): 38 моделей и 13 брендов.
+- [Характеристики каталога](https://minsk-air-studio.kukresh.chatgpt.site/catalog-data.json)
+- [Контакты](https://minsk-air-studio.kukresh.chatgpt.site/contacts/): запрос обратного звонка.
+- [Стоимость и условия покупки](https://minsk-air-studio.kukresh.chatgpt.site/o-cenah/): оборудование, материалы и монтаж рассчитываются отдельно. Наличие и окончательные условия согласуются перед заказом.
+- [Монтаж](https://minsk-air-studio.kukresh.chatgpt.site/ustanovka/)
+- [Как выбрать](https://minsk-air-studio.kukresh.chatgpt.site/kak-vybrat/)
+
+Для подбора укажите площадь, бюджет и пожелания. Бесплатный подбор не обязывает к покупке.

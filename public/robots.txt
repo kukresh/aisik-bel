@@ -1,0 +1,15 @@
+User-agent: OAI-SearchBot
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Yandex
+User-agent: PerplexityBot
+User-agent: Claude-SearchBot
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /signin-with-chatgpt
+Disallow: /signout-with-chatgpt
+Disallow: /callback
+Disallow: /catalog-data.json
+Sitemap: https://minsk-air-studio.kukresh.chatgpt.site/sitemap.xml
