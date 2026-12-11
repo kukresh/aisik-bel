@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync,existsSync,readdirSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 const base='/aisik-bel', live='https://minsk-air-studio.kukresh.chatgpt.site';
 let source=stripTypeScriptTypes(readFileSync('lib/seo-pages.ts','utf8')).replace("from '../public/store-products.json'","from '../public/store-products.json' with { type: 'json' }");
@@ -35,3 +35,8 @@ let cards=readFileSync('public/product-card.js','utf8').replace("=>'/catalog/pro
 writeFileSync(out+'/.nojekyll','');
 writeFileSync(out+'/404.html',`<!doctype html><html lang="ru"><meta charset="utf-8"><title>Страница не найдена</title><h1>Страница не найдена</h1><a href="${base}/">На главную</a></html>`);
 rmSync('lib/.pages-seo.mjs');console.log(`GitHub Pages: ${urls.length} pages exported.`);
+
+// Version assets so returning visitors receive the current card renderer.
+const assetVersion=process.env.GITHUB_SHA||'cards-20261211';
+function versionAssets(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){const file=dir+'/'+entry.name;if(entry.isDirectory()){versionAssets(file);continue;}if(file.endsWith('.html'))writeFileSync(file,readFileSync(file,'utf8').replace(/((?:src|href)="[^"?]+\\.(?:js|css))"/g,'$1?v='+assetVersion+'"'));else if(file.endsWith('.js'))writeFileSync(file,readFileSync(file,'utf8').replace(/(from\\s+['"]\\.\\/[^'"?]+\\.js)(['"])/g,'$1?v='+assetVersion+'$2'));}}
+versionAssets(out);
