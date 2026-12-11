@@ -8,6 +8,9 @@ const {productPage,brandPage}=await import('../lib/.pages-seo.mjs');
 const out='pages-dist';rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
 const urls=[...readFileSync('public/sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
 const template=readFileSync('site-content/catalog/index.html','utf8');
+const {productCard}=await import('../public/product-card.js');
+const photoCatalog=JSON.parse(readFileSync('public/store-products.json','utf8')).products;
+const homeTemplate=readFileSync('site-content/index.html','utf8');
 function rewrite(s){return s.replace(/(href|src|action)="\/(?!\/)([^"]*)"/g,(_,a,p)=>`${a}="${base}/${p}"`);}
 for(const path of urls){
  let html;
@@ -15,6 +18,8 @@ for(const path of urls){
  else if(/^\/brands\/.+/.test(path)){const m=path.match(/^\/brands\/([^/]+)(?:\/page\/(\d+))?$/);html=brandPage(template,decodeURIComponent(m[1]),Number(m[2]||1));}
  else{const file='site-content/'+(path==='/'?'':path.replace(/^\/|\/$/g,'')+'/')+'index.html';if(existsSync(file))html=readFileSync(file,'utf8');}
  if(!html)throw Error('Missing page '+path);
+ if(path==='/'||/^\/catalog(?:\/page\/\d+)?$/.test(path)){const pool=path==='/'?photoCatalog.filter(p=>p.productType==='Настенные'):photoCatalog;const page=Number(path.match(/\/page\/(\d+)/)?.[1]||1);html=html.replace(/(<div class="products" id="products">)[\s\S]*?(<\/div><div class="empty")/,(_,a,b)=>a+pool.slice((page-1)*24,page*24).map(productCard).join('')+b);}
+
  // Collect personal information only on the server-backed site.
  html=html.replace(/<form\b[\s\S]*?<\/form>/g,form=>`<div class="${form.includes('id="checkout-form"')?'cart-checkout':'pages-order'}"><p>Для подбора и отправки заявки перейдите к оформлению.</p><a class="btn" href="${live}/contacts">Оставить заявку</a></div>`);
  html=html.replace('type="module" src="/store.js"','type="module" src="/store.js"');
