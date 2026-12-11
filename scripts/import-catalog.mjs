@@ -94,3 +94,5 @@ mkdirSync('data',{recursive:true});
 writeFileSync('data/catalog-retail-provenance.json',JSON.stringify({readAt:data.readAt,stats,offers},null,2)+'\n');
 const report={models:products.length,offers:offers.length,brands:[...new Set(products.map(p=>p.brand))],types:Object.fromEntries([...new Set(products.map(p=>p.productType))].map(t=>[t,products.filter(p=>p.productType===t).length])),availability:Object.fromEntries(Object.keys(rank).map(s=>[s,products.filter(p=>p.availability===s).length])),noPrice:products.filter(p=>p.price===null).length};
 writeFileSync('data/catalog-import-report.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+
+await import('./apply-model-specifications.mjs');
