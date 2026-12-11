@@ -122,7 +122,13 @@ try {
   try{cart=normalizeCart(JSON.parse(localStorage.getItem('aisik-cart-v1')||'[]'),products);}catch{cart=[];}
   const initialBrand=document.querySelector('meta[name="catalog-brand"]')?.content;if(initialBrand&&$('#brand'))$('#brand').value=initialBrand;
   const hash=location.hash.slice(1),hashIndex=products.findIndex(p=>p.id===hash);if(hashIndex>=0)currentPage=Math.floor(hashIndex/pageSize)+1;
+  let incomingCart=false;
+  if(location.hash.startsWith('#cart=')){
+    try{const encoded=location.hash.slice(6);if(encoded.length<12000){const incoming=normalizeCart(JSON.parse(decodeURIComponent(encoded)),products);if(incoming.length){cart=incoming;incomingCart=true;localStorage.setItem('aisik-cart-v1',JSON.stringify(cart));}}}catch{}
+    history.replaceState(null,'',location.pathname+location.search);
+  }
   renderCart();renderProducts();
+  if(incomingCart)openDialog('#cart-dialog');
   if(hashIndex>=0)document.getElementById(hash)?.scrollIntoView({block:'center'});
 }catch{
   toast('Не удалось загрузить каталог. Обновите страницу.');

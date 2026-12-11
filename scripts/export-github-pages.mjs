@@ -1,0 +1,37 @@
+import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync,existsSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+const base='/aisik-bel', live='https://minsk-air-studio.kukresh.chatgpt.site';
+let source=stripTypeScriptTypes(readFileSync('lib/seo-pages.ts','utf8')).replace("from '../public/store-products.json'","from '../public/store-products.json' with { type: 'json' }");
+writeFileSync('lib/.pages-seo.mjs',source);
+const {productPage,brandPage}=await import('../lib/.pages-seo.mjs');
+const out='pages-dist';rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
+const urls=[...readFileSync('public/sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+const template=readFileSync('site-content/catalog/index.html','utf8');
+function rewrite(s){return s.replace(/(href|src|action)="\/(?!\/)([^"]*)"/g,(_,a,p)=>`${a}="${base}/${p}"`);}
+for(const path of urls){
+ let html;
+ if(path.startsWith('/catalog/product/'))html=productPage(template,path.split('/').at(-1));
+ else if(/^\/brands\/.+/.test(path)){const m=path.match(/^\/brands\/([^/]+)(?:\/page\/(\d+))?$/);html=brandPage(template,decodeURIComponent(m[1]),Number(m[2]||1));}
+ else{const file='site-content/'+(path==='/'?'':path.replace(/^\/|\/$/g,'')+'/')+'index.html';if(existsSync(file))html=readFileSync(file,'utf8');}
+ if(!html)throw Error('Missing page '+path);
+ // Collect personal information only on the server-backed site.
+ html=html.replace(/<form\b[\s\S]*?<\/form>/g,`<div class="pages-order"><p>Для подбора и отправки заявки перейдите к оформлению.</p><a class="btn" href="${live}/contacts">Оставить заявку</a></div>`);
+ html=html.replace('type="module" src="/store.js"','type="module" src="/store.js"');
+ const dir=out+(path==='/'?'':path);mkdirSync(dir,{recursive:true});writeFileSync(dir+'/index.html',rewrite(html));
+}
+for(const name of ['cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg'])copyFileSync('public/'+name,out+'/'+name);
+let js=readFileSync('public/store.js','utf8');
+js=js.replace('void prepareProtection().catch(()=>{});','');
+js=js.replace("$('#checkout-form').addEventListener", "$('#checkout-form')?.addEventListener");
+js=js.replace("$('#cart-summary').hidden=!cart.length;", "$('#cart-summary').hidden=!cart.length;");
+js=js.replace("if(target.hasAttribute('data-lead')){",`if(target.hasAttribute('data-lead')){ location.href='${live}/contacts#selection'; return;`);
+js=js.replace('function renderCart() {',`function renderCart() { const checkout=$('.cart-checkout'); if(checkout) checkout.innerHTML='<a class="btn" id="pages-checkout" href="#">Перейти к оформлению</a><p class="small">Заявку примет основной сайт.</p>';`);
+js=js.replace("if(target.hasAttribute('data-catalog-page'))",`if(target.id==='pages-checkout'){event.preventDefault();location.href='${live}/#cart='+encodeURIComponent(JSON.stringify(cart));return;} if(target.hasAttribute('data-catalog-page'))`);
+js=js.replaceAll("fetch('/store-products.json'",`fetch('${base}/store-products.json'`);
+js=js.replace("const prefix=activeBrand",`const prefix=activeBrand`);
+js=js.replace("href=\"\${page===1?prefix:prefix+'/page/'+page}\"",`href="${base}\${page===1?prefix:prefix+'/page/'+page}"`);
+writeFileSync(out+'/store.js',js);
+let cards=readFileSync('public/product-card.js','utf8').replace("=>'/catalog/product/'","=>'"+base+"/catalog/product/'");cards=cards.replaceAll("'/mobile-ac.svg'","'"+base+"/mobile-ac.svg'").replaceAll("'/equipment.svg'","'"+base+"/equipment.svg'").replaceAll("'/conditioner.svg'","'"+base+"/conditioner.svg'");writeFileSync(out+'/product-card.js',cards);
+writeFileSync(out+'/.nojekyll','');
+writeFileSync(out+'/404.html',`<!doctype html><html lang="ru"><meta charset="utf-8"><title>Страница не найдена</title><h1>Страница не найдена</h1><a href="${base}/">На главную</a></html>`);
+rmSync('lib/.pages-seo.mjs');console.log(`GitHub Pages: ${urls.length} pages exported.`);
