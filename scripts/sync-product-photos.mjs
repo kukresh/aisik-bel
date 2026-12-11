@@ -7,6 +7,24 @@ const headers={'User-Agent':'AisikBelCatalog/1.0','Accept':'application/json, im
 const request=async u=>{const r=await fetch(u,{headers,signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return r;};
 let source=[],errors=[];
 for(let page=1;page<=5;page++){try{const r=await request('https://icebel.by/wp-json/wc/store/v1/products?per_page=100&page='+page);const a=await r.json();if(!Array.isArray(a))throw Error('Invalid product response');source.push(...a);if(a.length<100)break;}catch(e){errors.push('Source page '+page+': '+e.message);break;}}
+
+ // Import only explicitly identified product records from public catalogue endpoints.
+ const extraCatalogues=['https://climat-profit.by','https://breeze.by','https://electrolux.com.by'];
+ const extraStats=[];
+ for(const origin of extraCatalogues){
+   let count=0;
+   for(let page=1;page<=15;page++){
+     try{
+       const r=await request(origin+'/wp-json/wc/store/v1/products?per_page=100&page='+page);
+       const a=await r.json();if(!Array.isArray(a))break;
+       source.push(...a.filter(x=>x.name&&x.images?.[0]?.src).map(x=>({...x,photoOrigin:origin})));
+       count+=a.length;if(a.length<100)break;
+     }catch(e){errors.push(origin+' page '+page+': '+e.message);break;}
+   }
+   extraStats.push({origin,count});
+ }
+ console.log('Additional catalogues: '+JSON.stringify(extraStats));
+
 const renderer=readFileSync('public/product-card.js','utf8');
 const previous=JSON.parse(renderer.match(/const modelPhotos=(\{[^\n]+\});/)?.[1]||'{}');
 const matches=new Map(),ambiguous=[];
@@ -18,12 +36,12 @@ const sourceMatches=(p,x)=>{
  const aliases=brand==='ДАЙКОНД'?['ДАЙКОНД','DAICOND']:[brand];
  const hasBrand=aliases.some(b=>name.includes(b));
  const pattern=new RegExp('(?:^|[^A-ZА-ЯЁ0-9/_-])'+escapeRegex(model).replace(/ /g,'\\s*')+'(?:$|[^A-ZА-ЯЁ0-9/_-])','u');
- return canonical(sku)===model||(hasBrand&&pattern.test(name));
+ return hasBrand&&(canonical(sku)===model||pattern.test(name));
 };
 for(const p of catalog.products){
  const candidates=source.filter(x=>sourceMatches(p,x));
- const images=[...new Set(candidates.map(x=>x.images[0].src))];
- if(images.length===1)matches.set(p.id,{url:images[0],source:'icebel.by'});
+ const official=candidates.filter(x=>!x.photoOrigin);const preferred=official.length?official:candidates;const images=[...new Set(preferred.map(x=>x.images[0].src))];
+ if(images.length===1)matches.set(p.id,{url:images[0],source:preferred[0].photoOrigin||'icebel.by'});
  else if(images.length>1)ambiguous.push(p.id);
  else if(previous[p.brand+'|'+p.model])matches.set(p.id,{url:previous[p.brand+'|'+p.model],source:'previous catalogue mapping'});
 }
@@ -54,7 +72,7 @@ async function download(url){if(downloaded.has(url))return downloaded.get(url);c
 const queue=catalog.products.filter(p=>matches.has(p.id));let cursor=0;await Promise.all(Array.from({length:5},async()=>{while(cursor<queue.length){const p=queue[cursor++],m=matches.get(p.id);try{p.photoPath=await download(m.url);p.photoSource=m.source;done++;}catch(e){errors.push(p.id+': '+e.message);}}}));
 for(const p of catalog.products)if(p.photoPath&&!existsSync('public'+p.photoPath))delete p.photoPath;
 writeFileSync(file,JSON.stringify(catalog,null,2)+'\n');
-writeFileSync('public/photo-sync-report.json',JSON.stringify({sourceProducts:source.length,catalogProducts:catalog.products.length,matched:queue.length,downloaded:done,withLocalPhoto:catalog.products.filter(p=>p.photoPath).length,ambiguous:ambiguous.length,wallPhotos:catalog.products.filter(p=>p.productType==='Настенные'&&p.photoPath).length,byBrand:Object.fromEntries([...new Set(catalog.products.map(p=>p.brand))].map(b=>[b,catalog.products.filter(p=>p.brand===b&&p.photoPath).length])),errors},null,2)+'\n');
+writeFileSync('public/photo-sync-report.json',JSON.stringify({sourceProducts:source.length,extraStats,catalogProducts:catalog.products.length,matched:queue.length,downloaded:done,withLocalPhoto:catalog.products.filter(p=>p.photoPath).length,ambiguous:ambiguous.length,wallPhotos:catalog.products.filter(p=>p.productType==='Настенные'&&p.photoPath).length,missingWallModels:catalog.products.filter(p=>p.productType==='Настенные'&&!p.photoPath).map(p=>({brand:p.brand,model:p.model,id:p.id})),byBrand:Object.fromEntries([...new Set(catalog.products.map(p=>p.brand))].map(b=>[b,catalog.products.filter(p=>p.brand===b&&p.photoPath).length])),errors},null,2)+'\n');
 console.log('Photo sync: '+done+' / '+catalog.products.length+'; '+errors.length+' errors');
 console.log('Wall split photos: '+catalog.products.filter(p=>p.productType==='Настенные'&&p.photoPath).length);
 console.log('Additional page sources: '+extra.length);
