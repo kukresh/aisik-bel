@@ -31,7 +31,7 @@ for(const path of urls){
  html=html.replace('type="module" src="/store.js"','type="module" src="/store.js"');
  const dir=out+(path==='/'?'':path);mkdirSync(dir,{recursive:true});writeFileSync(dir+'/index.html',rewrite(html));
 }
-for(const name of ['cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg'])copyFileSync('public/'+name,out+'/'+name);
+for(const name of ['cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg','split-system-illustration.svg'])copyFileSync('public/'+name,out+'/'+name);
 if(existsSync('public/model-photos'))cpSync('public/model-photos',out+'/model-photos',{recursive:true});
 if(existsSync('public/photo-sync-report.json'))copyFileSync('public/photo-sync-report.json',out+'/photo-sync-report.json');
 let js=readFileSync('public/store.js','utf8');
@@ -45,7 +45,7 @@ js=js.replaceAll("fetch('/store-products.json'",`fetch('${base}/store-products.j
 js=js.replace("const prefix=activeBrand",`const prefix=activeBrand`);
 js=js.replace("href=\"\${page===1?prefix:prefix+'/page/'+page}\"",`href="${base}\${page===1?prefix:prefix+'/page/'+page}"`);
 writeFileSync(out+'/store.js',js);
-let cards=readFileSync('public/product-card.js','utf8').replace("=>'/catalog/product/'","=>'"+base+"/catalog/product/'");cards=cards.replaceAll("'/mobile-ac.svg'","'"+base+"/mobile-ac.svg'").replaceAll("'/equipment.svg'","'"+base+"/equipment.svg'").replaceAll("'/conditioner.svg'","'"+base+"/conditioner.svg'");cards=cards.replace('p.photoPath:undefined','"'+base+'"+p.photoPath:undefined');writeFileSync(out+'/product-card.js',cards);
+let cards=readFileSync('public/product-card.js','utf8').replace("=>'/catalog/product/'","=>'"+base+"/catalog/product/'");cards=cards.replaceAll("'/mobile-ac.svg'","'"+base+"/mobile-ac.svg'").replaceAll("'/equipment.svg'","'"+base+"/equipment.svg'").replaceAll("'/conditioner.svg'","'"+base+"/conditioner.svg'");cards=cards.replace('p.photoPath:undefined','"'+base+'"+p.photoPath:undefined');cards=cards.replaceAll("'/split-system-illustration.svg'","'"+base+"/split-system-illustration.svg'");writeFileSync(out+'/product-card.js',cards);
 writeFileSync(out+'/.nojekyll','');
 writeFileSync(out+'/404.html',`<!doctype html><html lang="ru"><meta charset="utf-8"><title>Страница не найдена</title><h1>Страница не найдена</h1><a href="${base}/">На главную</a></html>`);
 rmSync('lib/.pages-seo.mjs');console.log(`GitHub Pages: ${urls.length} pages exported.`);
