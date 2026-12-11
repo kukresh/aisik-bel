@@ -1,3 +1,4 @@
+import {specificationTable} from './product-specs.js';
 import {normalizeCart, changeQuantity, totalCents, MAX_QUANTITY} from './cart.js';
 import {productCard, productImage, stockLabels, canOrder, formatMoney} from './product-card.js';
 const $ = (s, root=document) => root.querySelector(s);
@@ -56,7 +57,7 @@ function renderProducts() {
 }
 function quick(id) {
   const p=products.find(p=>p.id===id);if(!p)return;
-  $('#quick-content').innerHTML=`<p class="eyebrow">${esc(p.brand)} · ${esc(p.productType)}</p><h2 id="quick-title">${esc(p.model)}</h2><div class="quick-image"><img src="${productImage(p)}" width="620" height="300" alt="Условная иллюстрация оборудования"></div><p class="quick-description">${esc(p.description)}</p><p class="small">${stockLabels[p.availability]}. Дата исходного прайса: ${esc(p.priceDate.split('-').reverse().join('.'))}. Наличие и характеристики подтвердим при подборе. Изображение условное.</p><div class="quick-price">${money(p.price)}</div>${canOrder(p)?`<button class="btn" data-add="${p.id}">В корзину</button>`:''} <button class="btn outline" data-lead="${esc('Подбор модели '+p.brand+' '+p.model)}">${p.price===null?'Уточнить цену':'Помогите с выбором'}</button>`;
+  $('#quick-content').innerHTML=`<p class="eyebrow">${esc(p.brand)} · ${esc(p.productType)}</p><h2 id="quick-title">${esc(p.model)}</h2><div class="quick-image"><img src="${productImage(p)}" width="620" height="300" alt="Условная иллюстрация оборудования"></div><p class="quick-description">${esc(p.description)}</p><p class="small">${stockLabels[p.availability]}. Дата исходного прайса: ${esc(p.priceDate.split('-').reverse().join('.'))}. Наличие и характеристики подтвердим при подборе. Изображение условное.</p>${specificationTable(p)}<div class="quick-price">${money(p.price)}</div>${canOrder(p)?`<button class="btn" data-add="${p.id}">В корзину</button>`:''} <button class="btn outline" data-lead="${esc('Подбор модели '+p.brand+' '+p.model)}">${p.price===null?'Уточнить цену':'Помогите с выбором'}</button>`;
   openDialog('#quick-dialog');
 }
 async function submitForm(form, order=false) {
