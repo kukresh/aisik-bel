@@ -10,11 +10,27 @@ for(let page=1;page<=5;page++){try{const r=await request('https://icebel.by/wp-j
 const renderer=readFileSync('public/product-card.js','utf8');
 const previous=JSON.parse(renderer.match(/const modelPhotos=(\{[^\n]+\});/)?.[1]||'{}');
 const matches=new Map(),ambiguous=[];
-for(const p of catalog.products){const model=normalize(p.model);if(model.length<5)continue;const brand=normalize(p.brand);const candidates=source.filter(x=>{const name=normalize(x.name),sku=normalize(x.sku);return (sku===model||name.includes(brand)&&new RegExp('(?:^|[^A-Z0-9])'+model.replace(/[.*+?^\x24{}()|[\]\\]/g,'\\$&')+'(?:$|[^A-Z0-9])').test(String(x.name||'').toUpperCase().replace(/\s+(?=[/-])/g,'')) )&&x.images?.[0]?.src;});if(candidates.length===1)matches.set(p.id,{url:candidates[0].images[0].src,source:'icebel.by'});else if(candidates.length>1)ambiguous.push(p.id);else if(previous[p.brand+'|'+p.model])matches.set(p.id,{url:previous[p.brand+'|'+p.model],source:'previous catalogue mapping'});}
+const canonical=s=>String(s||'').normalize('NFKC').toUpperCase().replace(/[‐‑‒–—−]/g,'-').replace(/\s*([/_-])\s*/g,'$1').replace(/\s+/g,' ').trim();
+const escapeRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const sourceMatches=(p,x)=>{
+ const model=canonical(p.model),name=canonical(x.name),sku=canonical(x.sku),brand=canonical(p.brand);
+ if(!x.images?.[0]?.src||model.length<5)return false;
+ const aliases=brand==='ДАЙКОНД'?['ДАЙКОНД','DAICOND']:[brand];
+ const hasBrand=aliases.some(b=>name.includes(b));
+ const pattern=new RegExp('(?:^|[^A-ZА-ЯЁ0-9/_-])'+escapeRegex(model).replace(/ /g,'\\s*')+'(?:$|[^A-ZА-ЯЁ0-9/_-])','u');
+ return canonical(sku)===model||(hasBrand&&pattern.test(name));
+};
+for(const p of catalog.products){
+ const candidates=source.filter(x=>sourceMatches(p,x));
+ const images=[...new Set(candidates.map(x=>x.images[0].src))];
+ if(images.length===1)matches.set(p.id,{url:images[0],source:'icebel.by'});
+ else if(images.length>1)ambiguous.push(p.id);
+ else if(previous[p.brand+'|'+p.model])matches.set(p.id,{url:previous[p.brand+'|'+p.model],source:'previous catalogue mapping'});
+}
 const downloaded=new Map();let done=0;
 async function download(url){if(downloaded.has(url))return downloaded.get(url);const promise=(async()=>{const r=await request(url);const mime=(r.headers.get('content-type')||'').split(';')[0];const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'})[mime];if(!ext)throw Error('Unsupported image');const b=Buffer.from(await r.arrayBuffer());if(b.length<500||b.length>8e6)throw Error('Invalid image size');const name=createHash('sha256').update(b).digest('hex').slice(0,24)+'.'+ext;writeFileSync(dir+'/'+name,b);return '/model-photos/'+name;})();downloaded.set(url,promise);return promise;}
-const queue=catalog.products.filter(p=>matches.has(p.id));let cursor=0;await Promise.all(Array.from({length:5},async()=>{while(cursor<queue.length){const p=queue[cursor++],m=matches.get(p.id);try{p.photoPath=await download(m.url);done++;}catch(e){errors.push(p.id+': '+e.message);}}}));
+const queue=catalog.products.filter(p=>matches.has(p.id));let cursor=0;await Promise.all(Array.from({length:5},async()=>{while(cursor<queue.length){const p=queue[cursor++],m=matches.get(p.id);try{p.photoPath=await download(m.url);p.photoSource=m.source;done++;}catch(e){errors.push(p.id+': '+e.message);}}}));
 for(const p of catalog.products)if(p.photoPath&&!existsSync('public'+p.photoPath))delete p.photoPath;
 writeFileSync(file,JSON.stringify(catalog,null,2)+'\n');
-writeFileSync('public/photo-sync-report.json',JSON.stringify({sourceProducts:source.length,catalogProducts:catalog.products.length,matched:queue.length,downloaded:done,withLocalPhoto:catalog.products.filter(p=>p.photoPath).length,ambiguous:ambiguous.length,errors},null,2)+'\n');
+writeFileSync('public/photo-sync-report.json',JSON.stringify({sourceProducts:source.length,catalogProducts:catalog.products.length,matched:queue.length,downloaded:done,withLocalPhoto:catalog.products.filter(p=>p.photoPath).length,ambiguous:ambiguous.length,wallPhotos:catalog.products.filter(p=>p.productType==='Настенные'&&p.photoPath).length,byBrand:Object.fromEntries([...new Set(catalog.products.map(p=>p.brand))].map(b=>[b,catalog.products.filter(p=>p.brand===b&&p.photoPath).length])),errors},null,2)+'\n');
 console.log('Photo sync: '+done+' / '+catalog.products.length+'; '+errors.length+' errors');
