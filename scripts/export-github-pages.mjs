@@ -38,5 +38,5 @@ rmSync('lib/.pages-seo.mjs');console.log(`GitHub Pages: ${urls.length} pages exp
 
 // Version assets so returning visitors receive the current card renderer.
 const assetVersion=process.env.GITHUB_SHA||'cards-20261211';
-function versionAssets(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){const file=dir+'/'+entry.name;if(entry.isDirectory()){versionAssets(file);continue;}if(file.endsWith('.html'))writeFileSync(file,readFileSync(file,'utf8').replace(/((?:src|href)="[^"?]+\\.(?:js|css))"/g,'$1?v='+assetVersion+'"'));else if(file.endsWith('.js'))writeFileSync(file,readFileSync(file,'utf8').replace(/(from\\s+['"]\\.\\/[^'"?]+\\.js)(['"])/g,'$1?v='+assetVersion+'$2'));}}
+function versionAssets(dir){for(const entry of readdirSync(dir,{withFileTypes:true})){const file=dir+'/'+entry.name;if(entry.isDirectory()){versionAssets(file);continue;}if(file.endsWith('.html'))writeFileSync(file,readFileSync(file,'utf8').replace(/((?:src|href)="[^"?]+\.(?:js|css))"/g,'$1?v='+assetVersion+'"'));else if(file.endsWith('.js'))writeFileSync(file,readFileSync(file,'utf8').replace(/(from\s+['"]\.\/[^'"?]+\.js)(['"])/g,'$1?v='+assetVersion+'$2'));}}
 versionAssets(out);
