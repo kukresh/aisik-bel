@@ -1,3 +1,4 @@
+import './apply-ballu-specifications.mjs';
 import {productCard as renderCard} from '../public/product-card.js';
 import {readFileSync,writeFileSync,mkdirSync,rmSync} from 'node:fs';
 const {products,priceDate}=JSON.parse(readFileSync('public/store-products.json','utf8'));

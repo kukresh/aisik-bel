@@ -96,3 +96,4 @@ const report={models:products.length,offers:offers.length,brands:[...new Set(pro
 writeFileSync('data/catalog-import-report.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 
 await import('./apply-model-specifications.mjs');
+await import('./apply-ballu-specifications.mjs');
