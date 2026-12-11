@@ -7,6 +7,8 @@ const money = formatMoney;
 let products = [], cart = [], toastTimer;
 let currentPage=Number(location.pathname.match(/\/(?:catalog|brands\/[^/]+)\/page\/(\d+)/)?.[1]||1);
 const pageSize=24;
+const homeWallOnly=document.querySelector('meta[name="catalog-scope"]')?.content==='home-wall-splits';
+const catalogPool=()=>homeWallOnly?products.filter(p=>p.productType==='Настенные'):products;
 const keys = new WeakMap();
 let protection=null,protectionPromise=null;
 async function prepareProtection(){
@@ -40,7 +42,8 @@ function renderProducts() {
   const brand=$('#brand').value, category=$('#category').value, raw=$('#max-price').value;
   const max=raw===''?Infinity:Math.max(0,Number(raw));
   const equipment=$('#equipment-type').value, availability=$('#availability').value;
-  const shown=products.filter(p=>(!brand||p.brand===brand)&&(!category||p.category===category)&&(!equipment||p.productType===equipment)&&(!availability||p.availability===availability)&&(raw===''||p.price!==null&&p.price<=max)&&`${p.brand} ${p.model} ${p.series} ${p.productType}`.toLocaleLowerCase('ru').includes(search));
+  const pool=catalogPool();
+  const shown=pool.filter(p=>(!brand||p.brand===brand)&&(!category||p.category===category)&&(!equipment||p.productType===equipment)&&(!availability||p.availability===availability)&&(raw===''||p.price!==null&&p.price<=max)&&`${p.brand} ${p.model} ${p.series} ${p.productType}`.toLocaleLowerCase('ru').includes(search));
   const sort=$('#sort').value;
   if(sort==='asc')shown.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));
   if(sort==='desc')shown.sort((a,b)=>(b.price??-Infinity)-(a.price??-Infinity));
@@ -49,10 +52,10 @@ function renderProducts() {
   const start=(currentPage-1)*pageSize;
   $('#products').innerHTML=shown.slice(start,start+pageSize).map(productCard).join('');
   $('#empty-products').hidden=shown.length>0;
-  $('#catalog-status').textContent=shown.length?`Модели ${start+1}–${Math.min(start+pageSize,shown.length)} из ${shown.length}. Всего в каталоге: ${products.length}`:`Найдено моделей: 0 из ${products.length}`;
+  $('#catalog-status').textContent=shown.length?`Модели ${start+1}–${Math.min(start+pageSize,shown.length)} из ${shown.length}. Всего в каталоге: ${pool.length}`:`Найдено моделей: 0 из ${pool.length}`;
   const activeBrand=document.querySelector('meta[name="catalog-brand"]')?.content;
-  const prefix=activeBrand&&$('#brand').value===activeBrand?'/brands/'+activeBrand.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,''):'/catalog';
-  const pageLink=(page,label)=>`<a class="btn outline" data-catalog-page="${page}" href="${page===1?prefix:prefix+'/page/'+page}">${label}</a>`;
+  const prefix=homeWallOnly?'':activeBrand&&$('#brand').value===activeBrand?'/brands/'+activeBrand.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,''):'/catalog';
+  const pageLink=(page,label)=>`<a class="btn outline" data-catalog-page="${page}" href="${homeWallOnly?'#catalog':page===1?prefix:prefix+'/page/'+page}">${label}</a>`;
   $('#catalog-pagination').innerHTML=shown.length?(currentPage>1?pageLink(currentPage-1,'Предыдущая'):'')+`<span>Страница ${currentPage} из ${pages}</span>`+(currentPage<pages?pageLink(currentPage+1,'Следующая'):''):'';
 }
 function quick(id) {
@@ -121,7 +124,7 @@ try {
   products=(await response.json()).products;
   try{cart=normalizeCart(JSON.parse(localStorage.getItem('aisik-cart-v1')||'[]'),products);}catch{cart=[];}
   const initialBrand=document.querySelector('meta[name="catalog-brand"]')?.content;if(initialBrand&&$('#brand'))$('#brand').value=initialBrand;
-  const hash=location.hash.slice(1),hashIndex=products.findIndex(p=>p.id===hash);if(hashIndex>=0)currentPage=Math.floor(hashIndex/pageSize)+1;
+  const hash=location.hash.slice(1),hashIndex=catalogPool().findIndex(p=>p.id===hash);if(hashIndex>=0)currentPage=Math.floor(hashIndex/pageSize)+1;
   let incomingCart=false;
   if(location.hash.startsWith('#cart=')){
     try{const encoded=location.hash.slice(6);if(encoded.length<12000){const incoming=normalizeCart(JSON.parse(decodeURIComponent(encoded)),products);if(incoming.length){cart=incoming;incomingCart=true;localStorage.setItem('aisik-cart-v1',JSON.stringify(cart));}}}catch{}
