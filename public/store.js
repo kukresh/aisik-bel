@@ -7,6 +7,7 @@ const money = formatMoney;
 let products = [], cart = [], toastTimer;
 let currentPage=Number(location.pathname.match(/\/(?:catalog|brands\/[^/]+)\/page\/(\d+)/)?.[1]||1);
 const pageSize=24;
+let selectedRoomArea=0;
 const homeWallOnly=document.querySelector('meta[name="catalog-scope"]')?.content==='home-wall-splits';
 const catalogPool=()=>homeWallOnly?products.filter(p=>p.productType==='Настенные'):products;
 const keys = new WeakMap();
@@ -43,7 +44,8 @@ function renderProducts() {
   const max=raw===''?Infinity:Math.max(0,Number(raw));
   const equipment=$('#equipment-type').value, availability=$('#availability').value;
   const pool=catalogPool();
-  const shown=pool.filter(p=>(!brand||p.brand===brand)&&(!category||p.category===category)&&(!equipment||p.productType===equipment)&&(!availability||p.availability===availability)&&(raw===''||p.price!==null&&p.price<=max)&&`${p.brand} ${p.model} ${p.series} ${p.productType}`.toLocaleLowerCase('ru').includes(search));
+  const shown=pool.filter(p=>(!selectedRoomArea||(Number(p.specs?.areaM2)>=selectedRoomArea&&Number(p.specs?.areaM2)<=selectedRoomArea*1.5))&&(!brand||p.brand===brand)&&(!category||p.category===category)&&(!equipment||p.productType===equipment)&&(!availability||p.availability===availability)&&(raw===''||p.price!==null&&p.price<=max)&&`${p.brand} ${p.model} ${p.series} ${p.productType}`.toLocaleLowerCase('ru').includes(search));
+  const areaLabel=$('#area-selection');if(areaLabel){areaLabel.hidden=!selectedRoomArea;areaLabel.innerHTML=selectedRoomArea?`<span>Подбор для ${selectedRoomArea} м² · ориентир по площади</span><button type="button" class="btn outline" data-clear-area>Сбросить</button>`:'';}
   const sort=$('#sort').value;
   if(sort==='asc')shown.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));
   if(sort==='desc')shown.sort((a,b)=>(b.price??-Infinity)-(a.price??-Infinity));
@@ -101,6 +103,8 @@ async function submitForm(form, order=false) {
 document.addEventListener('click',event=>{
   const target=event.target.closest('button,a');if(!target)return;
   if(target.hasAttribute('data-catalog-page')){event.preventDefault();currentPage=Number(target.dataset.catalogPage);renderProducts();$('#catalog').scrollIntoView({block:'start'});}
+  if(target.hasAttribute('data-room-area')){selectedRoomArea=Number(target.dataset.roomArea);currentPage=1;for(const id of ['#search','#brand','#category','#max-price','#availability'])$(id).value='';renderProducts();$('#catalog').scrollIntoView({block:'start'});}
+  if(target.hasAttribute('data-clear-area')){selectedRoomArea=0;currentPage=1;renderProducts();}
   if(target.hasAttribute('data-add'))add(target.dataset.add);
   if(target.hasAttribute('data-quick'))quick(target.dataset.quick);
   if(target.hasAttribute('data-open-cart')){renderCart();openDialog('#cart-dialog');}
@@ -113,7 +117,7 @@ document.addEventListener('click',event=>{
   }
   if(target.id==='menu-toggle'){const expanded=target.getAttribute('aria-expanded')==='true';target.setAttribute('aria-expanded',String(!expanded));$('#nav').classList.toggle('is-open',!expanded);}
   if(target.closest('#nav')&&target.tagName==='A'){$('#nav').classList.remove('is-open');$('#menu-toggle').setAttribute('aria-expanded','false');}
-  if(target.id==='reset-filters'){for(const id of ['#search','#brand','#category','#max-price','#equipment-type','#availability'])$(id).value='';$('#sort').value='default';currentPage=1;renderProducts();}
+  if(target.id==='reset-filters'){selectedRoomArea=0;for(const id of ['#search','#brand','#category','#max-price','#equipment-type','#availability'])$(id).value='';$('#sort').value='default';currentPage=1;renderProducts();}
 });
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}}));
 document.querySelectorAll('[data-lead-form]').forEach(form=>form.addEventListener('submit',event=>{event.preventDefault();submitForm(form);}));
