@@ -15,7 +15,7 @@ for(const path of urls){
  else{const file='site-content/'+(path==='/'?'':path.replace(/^\/|\/$/g,'')+'/')+'index.html';if(existsSync(file))html=readFileSync(file,'utf8');}
  if(!html)throw Error('Missing page '+path);
  // Collect personal information only on the server-backed site.
- html=html.replace(/<form\b[\s\S]*?<\/form>/g,`<div class="pages-order"><p>Для подбора и отправки заявки перейдите к оформлению.</p><a class="btn" href="${live}/contacts">Оставить заявку</a></div>`);
+ html=html.replace(/<form\b[\s\S]*?<\/form>/g,form=>`<div class="${form.includes('id="checkout-form"')?'cart-checkout':'pages-order'}"><p>Для подбора и отправки заявки перейдите к оформлению.</p><a class="btn" href="${live}/contacts">Оставить заявку</a></div>`);
  html=html.replace('type="module" src="/store.js"','type="module" src="/store.js"');
  const dir=out+(path==='/'?'':path);mkdirSync(dir,{recursive:true});writeFileSync(dir+'/index.html',rewrite(html));
 }
