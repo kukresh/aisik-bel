@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/generate-store.mjs
+      - name: Preserve curated storefront pages
+        run: git restore --source=HEAD -- site-content/index.html site-content/contacts/index.html
       - run: node scripts/export-github-pages.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
