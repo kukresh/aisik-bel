@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync,cpSync,existsSy
 import {createHash} from 'node:crypto';
 import {stripTypeScriptTypes} from 'node:module';
 const base='/aisik-bel', live='https://minsk-air-studio.kukresh.chatgpt.site';
-await import('./sync-product-photos.mjs');
+await import('./apply-pinned-product-photos.mjs');
 let source=stripTypeScriptTypes(readFileSync('lib/seo-pages.ts','utf8')).replace("from '../public/store-products.json'","from '../public/store-products.json' with { type: 'json' }");
 writeFileSync('lib/.pages-seo.mjs',source);
 const {productPage,brandPage}=await import('../lib/.pages-seo.mjs');
