@@ -33,13 +33,19 @@ export function productCard(p){const e=escapeHtml,f=cardFacts(p);return `<articl
 // Shared by the homepage picks, saved models and filtered results.
 export function homeCard(p, expanded=false){
  const e=escapeHtml, id=e(p.id), title=e(p.brand+' '+p.model), link=e(productUrl(p));
- const {rows}=cardFacts(p), orderable=canOrder(p);
+ const {rows,inverter}=cardFacts(p), orderable=canOrder(p);
+ const series=String(p.series||'').trim().replace(/^Серия\s+/i,'');
+ const area=Number(p.specs?.areaM2);
+ const drive=inverter===true?'Инвертор':inverter===false?'On/Off':'';
+ const summary=[Number.isFinite(area)&&area>0?'до '+String(area).replace('.',',')+' м²':'',
+   /inverter|on[\\/-]off/i.test(series)?'':drive].filter(Boolean).join(' · ');
+ const heading=[p.brand,series].filter(Boolean).join(' ');
  const icon=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
  const facts=items=>items.map(([k,v])=>`<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('');
  const extra=new Map(rows.slice(4));
  const secondary=['Охлаждение','Обогрев',extra.has('Шум')?'Шум':'Шум внутри','Энергокласс','Хладагент'];
  return `<article class="unit-card"${expanded?' id="'+id+'"':''}>
- <div class="unit-head"><strong>${e(p.brand)}</strong><button type="button" aria-label="В избранное — ${title}" data-like="${id}" aria-pressed="false">${icon('M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z')}</button></div>
+ <div class="unit-head"><strong style="min-width:0;padding:6px 0;line-height:1.2">${e(heading)}${summary?`<span style="display:block;margin-top:4px;color:#114bc2;font-size:clamp(12px,6.6cqw,15px);font-weight:600;letter-spacing:normal">${e(summary)}</span>`:''}</strong><button type="button" aria-label="В избранное — ${title}" data-like="${id}" aria-pressed="false">${icon('M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z')}</button></div>
  <a class="unit-photo" href="${link}"><img width="480" height="240" loading="lazy" src="${e(productImage(p))}" alt="${title}" onerror="this.onerror=null;this.src='${fallbackImage(p)}';this.nextElementSibling.hidden=false"><small${photoFor(p)?' hidden':''}>Иллюстрация</small></a>
  <h3><a href="${link}">${e(p.model)}</a></h3>
  <dl class="unit-core">${facts(rows.slice(0,4))}</dl>
