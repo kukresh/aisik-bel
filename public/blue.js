@@ -118,6 +118,11 @@ $('#cl-next').onclick=()=>{
  results.innerHTML='<h3 tabindex="-1">'+(suggestions.length?'Варианты для '+area+' м²':'Не нашли подтверждённую модель по этим условиям')+'</h3><p>Ориентир для '+need+' м²'+(need>area?' с запасом на условия помещения':'')+'. Точный подбор и стоимость монтажа подтвердит специалист.</p>'+
  (suggestions.length?'<div class="cl-reco-grid">'+suggestions.join('')+'</div>':'<p>Измените бюджет или попросите специалиста проверить дополнительные варианты.</p>')+
  '<a class="cl-primary" href="https://minsk-air-studio.kukresh.chatgpt.site/contacts#selection">Уточнить подбор и монтаж →</a>';
+ const quoteLink=results.querySelector('a.cl-primary');
+ const roomKey={'Квартира':'apartment','Дом':'house','Офис':'office'}[room];
+ const params=new URLSearchParams({room:roomKey,area:String(area),sun:String(sun)});
+ if(Number.isFinite(limit))params.set('budget',String(limit));
+ quoteLink.hash='selection?'+params.toString();
  results.hidden=false;
  syncHearts();
  results.querySelector('h3').focus({preventScroll:true});
