@@ -1,4 +1,4 @@
-import {escapeHtml as e,homeCard,canOrder} from '../public/product-card.js';
+import {escapeHtml as e,homeCard,canOrder,formatMoney} from '../public/product-card.js';
 const svg=d=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 const heart=svg('M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z');
 const cart=svg('M1 3h3l3 13h13l2-10H5M9 20a1 1 0 1 0 .1 0M18 20a1 1 0 1 0 .1 0');
@@ -12,16 +12,40 @@ export function blueHome(html,products){
    if(p&&!picks.includes(p))picks.push(p);
    if(picks.length===4)break;
  }
+ const minPrice=Math.min(...products.filter(p=>p.productType==='Настенные'&&p.availability==='in_stock'&&canOrder(p)).map(p=>p.price));
  const header=`<header class="sky sky-head"><div class="sky-row"><a href="/" class="sky-logo"><span>❄</span>Айсик Бел</a>
  <nav><a href="/brands/">Бренды</a><a href="#selection">Монтаж</a><a href="#service">Сервис</a><a href="/contacts/">Контакты</a></nav>
  <button data-open-cart aria-label="Корзина">${cart}<sup id="cart-count">0</sup></button></div>
  <div class="sky-tools"><a href="/catalog/#catalog" class="sky-blue" aria-label="Каталог">${svg('M2 5h20M2 12h20M2 19h20')}Каталог</a>
  <div role="search">${search}<input type="search" id="sky-q" placeholder="Найти модель или бренд" aria-label="Найти модель или бренд"><button id="sky-find" class="sky-blue" aria-label="Искать">${search}</button></div>
  <button id="sky-fav" aria-label="Избранное" aria-pressed="false">${heart}</button><button data-open-cart aria-label="Открыть корзину">${svg('M4 7h16l2 15H2ZM8 10V6a4 4 0 0 1 8 0v4')}</button></div></header>`;
- const body=`<div class="sky"><section class="sky-ad"><img src="/sky.webp" alt="" fetchpriority="high"><h1>Кондиционеры<br>в Минске</h1><a class="sky-blue" href="#catalog">Смотреть каталог ${svg('M9 5l7 7-7 7')}</a></section>
+ const body=`<div class="sky"> <section class="cl-hero" aria-labelledby="cl-title">
+ <img class="cl-hero-image" src="/living.webp" width="1100" height="550" alt="" fetchpriority="high">
+ <div class="cl-hero-copy"><span class="cl-kicker">КЛИМАТИЧЕСКАЯ ТЕХНИКА · МИНСК</span>
+ <h1 id="cl-title">Кондиционеры<br>с установкой в Минске</h1>
+ <p>Подберём модель под вашу комнату и бюджет. Стоимость монтажа посчитаем отдельно до заказа.</p>
+ ${Number.isFinite(minPrice)?`<p class="cl-min">Оборудование от <strong>${formatMoney(minPrice)}</strong><small>По последнему прайсу, без монтажа</small></p>`:''}
+ <div class="cl-starter" aria-label="Быстрый подбор кондиционера">
+ <strong>Площадь комнаты</strong><div class="cl-options" aria-label="Площадь">${[15,20,25,35,36].map(n=>`<button type="button" data-cl-area="${n}" aria-pressed="${n===20}">${n===36?'36+':n} м²</button>`).join('')}</div>
+ <strong>Что важнее?</strong><div class="cl-options cl-tiers" aria-label="Ценовой сегмент">${['Эконом','Оптимальный','Премиум'].map((n,i)=>`<button type="button" data-cl-tier="${i}" aria-pressed="${i===1}">${n}</button>`).join('')}</div>
+ <div class="cl-actions"><button type="button" class="cl-primary" id="cl-start">Подобрать кондиционер <span aria-hidden="true">→</span></button><a href="#catalog">В каталог</a></div>
+ </div></div>
+ </section>
+ <div class="cl-trust"><span>✓ Подбор по параметрам комнаты</span><span>✓ Монтаж по договору</span><span>✓ Цены в BYN</span></div>
+ <noscript><p><a href="/catalog/">Открыть каталог без интерактивного подбора</a></p></noscript>
+ <section class="cl-quiz" id="cl-quiz" hidden aria-labelledby="cl-quiz-title">
+ <header><span class="cl-label">ПОДБОР КОНДИЦИОНЕРА</span><h2 id="cl-quiz-title" tabindex="-1">Четыре шага до подходящей модели</h2><p id="cl-progress" aria-live="polite"></p><progress id="cl-meter" max="4" value="1" aria-label="Шаг подбора"></progress></header>
+ <div class="cl-steps">
+ <fieldset data-cl-step="0"><legend>1. Где будет кондиционер?</legend><div class="cl-radio">${['Квартира','Дом','Офис'].map((n,i)=>`<label><input name="cl-room" type="radio" value="${n}" ${i===0?'checked':''}>${n}</label>`).join('')}</div></fieldset>
+ <fieldset data-cl-step="1" hidden><legend>2. Какая площадь комнаты?</legend><label>Площадь, м² <input id="cl-size" type="number" min="5" max="150" step="1" value="20" required inputmode="numeric"></label><p>Укажите площадь одной комнаты, не всей квартиры.</p></fieldset>
+ <fieldset data-cl-step="2" hidden><legend>3. Как сильно нагревается комната?</legend><div class="cl-radio">${['Обычно прохладно','Умеренно','Солнечная сторона'].map((n,i)=>`<label><input name="cl-sun" type="radio" value="${i}" ${i===1?'checked':''}>${n}</label>`).join('')}</div></fieldset>
+ <fieldset data-cl-step="3" hidden><legend>4. Какой бюджет на оборудование?</legend><label>До, BYN <input id="cl-budget" type="number" min="1" max="100000" step="1" placeholder="Без ограничения" inputmode="numeric"></label><p>Монтаж в этот бюджет не включён.</p></fieldset></div>
+ <div class="cl-actions cl-quiz-nav"><button type="button" id="cl-prev" class="btn outline">Назад</button><button type="button" id="cl-next" class="cl-primary">Дальше</button></div>
+ <section class="cl-results" id="cl-results" aria-live="polite" hidden></section>
+ </section>
  <div class="sky-area"><b>Площадь помещения:</b>${[20,25,35,50].map(n=>`<button data-room-area="${n}" aria-pressed="false">${house}${n===20?'До ':''}${n} м²</button>`).join('')}
  <a href="#catalog">${svg('M2 6h4m6 0h10M2 18h10m6 0h4M12 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M18 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0')}Все фильтры</a></div>
- <section id="sky-picks"><h2>Популярные модели</h2><div class="sky-grid">${picks.map(p=>homeCard(p)).join('')}</div>
+ <section id="sky-picks"><span class="cl-label">БЫСТРЫЙ ВЫБОР</span><h2>Популярные модели</h2><div class="sky-grid">${picks.map(p=>homeCard(p)).join('')}</div>
  <p hidden id="sky-empty">Нажмите на сердечко в карточке, чтобы сохранить модель.</p><button hidden id="sky-back" class="btn outline">К популярным моделям</button></section></div>`;
  if(!html.includes('<section class="hero wrap">'))throw Error('Homepage template changed');
  const extract=(start,end)=>{
@@ -34,7 +58,7 @@ export function blueHome(html,products){
  const questions=extract('<details>','</div></section>');
  const brands=['Ballu','Midea','Electrolux','Royal Clima','Hisense','Daikin','Tosot'].filter(b=>products.some(p=>p.brand===b&&p.productType==='Настенные'));
  const catalog=`<section class="shop-section" id="catalog">
- <div class="shop-title"><h2>Настенные кондиционеры</h2><a href="/catalog/#catalog">Весь каталог ↗</a></div>
+ <div class="shop-title"><div><span class="cl-label">КАТАЛОГ</span><h2>Настенные кондиционеры</h2></div><a href="/catalog/#catalog">Весь каталог ↗</a></div>
  <div class="shop-brands" aria-label="Быстрый выбор бренда"><button data-make="" aria-pressed="true">Все бренды</button>${brands.map(b=>`<button data-make="${e(b)}" aria-pressed="false">${e(b)}</button>`).join('')}</div>
  <div class="shop-filters">${filters}</div>
  <div>${results}<p class="shop-fine">Цены в BYN за оборудование. Перед покупкой уточним наличие по прайсу, стоимость доставки и монтажа.</p></div>

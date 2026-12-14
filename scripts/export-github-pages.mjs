@@ -36,6 +36,14 @@ for(const path of urls){
    if(!html.includes('id="br-media"')||!html.includes('id="cart-dialog"'))throw Error('Missing brand layout '+path);
  }
  if(path==="/")html=blueHome(html,photoCatalog);
+ html=html.replace('</head>','<link rel="stylesheet" href="/climate.css"></head>');
+ const climateFilters=`<div class="cl-filters" aria-label="Характеристики кондиционеров">
+ <label class="field">Площадь от, м²<input type="number" id="cl-filter-area" min="5" max="150" placeholder="Любая" inputmode="numeric"></label>
+ <label class="field">Компрессор<select id="cl-filter-drive"><option value="">Любой</option><option value="inv">Инвертор</option><option value="off">On/Off</option></select></label>
+ <label class="field">Wi-Fi<select id="cl-filter-wifi"><option value="">Любой</option><option value="built">Встроен</option><option value="module">Отдельный модуль</option></select></label>
+ <label class="field">Мин. шум внутри, дБ<select id="cl-filter-noise"><option value="">Любой</option><option value="22">До 22</option><option value="26">До 26</option><option value="30">До 30</option></select></label></div>`;
+ html=html.includes('<div id="area-selection"') ? html.replace('<div id="area-selection"',climateFilters+'<div id="area-selection"') : html.replace('<p class="filter-help"',climateFilters+'<p class="filter-help"');
+
  html=html.replace(/<nav class="mobile-conversion"[\s\S]*?<\/nav>/g,'');
  if(!html.includes('class="sticky-contact"'))html=html.replace('</body>',"<nav class=\"sticky-contact\" aria-label=\"Быстрая связь\"><div class=\"wrap sticky-contact-inner\"><div class=\"sticky-contact-info\"><a href=\"tel:+375291933373\" class=\"sticky-contact-number\">+375 (29) 193-33-73</a><span>Ежедневно 9:00–19:00</span></div><a class=\"btn sticky-call\" href=\"tel:+375291933373\" aria-label=\"Позвонить в Айсик Бел\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" width=\"19\" height=\"19\"><path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 6.1 6.1l1.3-1.3a2 2 0 0 1 2-.6l3 .7a2 2 0 0 1 1.7 2z\"/></svg>Позвонить</a></div></nav>"+'</body>');
  if(path==='/'||/^\/catalog(?:\/page\/\d+)?$/.test(path)){const pool=path==='/'?photoCatalog.filter(p=>p.productType==='Настенные'):photoCatalog;const page=Number(path.match(/\/page\/(\d+)/)?.[1]||1);html=html.replace(/(<div class="products" id="products">)[\s\S]*?(<\/div><div class="empty")/,(_,a,b)=>a+pool.slice((page-1)*24,path==='/'?8:page*24).map(path==='/'?p=>homeCard(p,true):productCard).join('')+b);}
@@ -47,7 +55,7 @@ for(const path of urls){
 }
 if(rendered!==photoCatalog.length)throw Error('Product count mismatch '+rendered);
 console.log('Verified product pages: '+rendered);
-for(const name of ['brand-room.webp','brand.css','brand.js','detail.js','detail.css','detail-facts.js','living.webp','blue.js','blue.css','sky.webp','cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg','split-system-illustration.svg'])copyFileSync('public/'+name,out+'/'+name);
+for(const name of ['brand-room.webp','brand.css','brand.js','detail.js','detail.css','detail-facts.js','living.webp','blue.js','blue.css','climate.css','sky.webp','cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg','split-system-illustration.svg'])copyFileSync('public/'+name,out+'/'+name);
 if(existsSync('public/model-photos'))cpSync('public/model-photos',out+'/model-photos',{recursive:true});
 if(existsSync('public/photo-sync-report.json'))copyFileSync('public/photo-sync-report.json',out+'/photo-sync-report.json');
 let js=readFileSync('public/store.js','utf8');

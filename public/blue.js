@@ -70,3 +70,57 @@ document.addEventListener('click',event=>{
  if(event.target.closest('[data-room-area],#reset-filters'))syncBrand();
 });
 syncBrand();
+
+const quiz=$('#cl-quiz');
+const steps=[...quiz.querySelectorAll('[data-cl-step]')];
+const results=$('#cl-results'), size=$('#cl-size'), budget=$('#cl-budget');
+let stage=0, tier=1, starterArea=20;
+function select(button,attribute){
+ document.querySelectorAll('['+attribute+']').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+}
+for(const button of document.querySelectorAll('[data-cl-area]'))button.onclick=()=>{starterArea=Number(button.dataset.clArea);select(button,'data-cl-area');};
+for(const button of document.querySelectorAll('[data-cl-tier]'))button.onclick=()=>{tier=Number(button.dataset.clTier);select(button,'data-cl-tier');};
+function showStep(n,focus=true){
+ stage=n;
+ results.hidden=true;
+ steps.forEach((el,i)=>el.hidden=i!==n);
+ $('#cl-progress').textContent='Шаг '+(n+1)+' из 4';
+ $('#cl-meter').value=n+1;
+ $('#cl-prev').disabled=n===0;
+ $('#cl-next').textContent=n===3?'Показать варианты':'Дальше';
+ if(focus)steps[n].querySelector('input:checked, input').focus({preventScroll:true});
+}
+$('#cl-start').onclick=()=>{
+ quiz.hidden=false;
+ size.value=starterArea;
+ showStep(0,false);
+ $('#cl-quiz-title').focus({preventScroll:true});
+ quiz.scrollIntoView({block:'start'});
+};
+$('#cl-prev').onclick=()=>showStep(Math.max(0,stage-1));
+$('#cl-next').onclick=()=>{
+ if(stage===1&&!size.reportValidity()||stage===3&&!budget.reportValidity())return;
+ if(stage<3){showStep(stage+1);return;}
+ const area=Number(size.value), limit=Number(budget.value)||Infinity;
+ const room=quiz.querySelector('[name="cl-room"]:checked').value;
+ const sun=Number(quiz.querySelector('[name="cl-sun"]:checked').value);
+ const need=Math.ceil(area*(sun===2?1.12:1)*(room==='Офис'?1.08:1));
+ const choices=products.filter(p=>p.productType==='Настенные'&&p.availability==='in_stock'&&p.photoPath&&Number.isFinite(p.price)&&p.price>0&&p.price<=limit&&Number(p.specs?.areaM2)>=need&&Number(p.specs?.areaM2)<=need*1.45).sort((a,b)=>a.price-b.price);
+ const middle=choices[Math.floor(choices.length*.43)], top=choices[Math.floor(choices.length*.8)];
+ const seen=new Set();
+ const indexes=[tier,...[0,1,2].filter(i=>i!==tier)];
+ const suggestions=indexes.map(i=>{
+  const p=[choices[0],middle,top][i];
+  if(!p||seen.has(p.id))return '';
+  seen.add(p.id);
+  return '<div class="cl-reco"><span class="cl-reco-label">'+['Эконом','Оптимальный','Премиум'][i]+'</span><p>По данным модели: до '+Number(p.specs.areaM2)+' м². '+(i===0?'Самый доступный вариант из подходящих.':i===1?'Средний ценовой диапазон среди подходящих.':'Вариант из верхнего ценового диапазона.')+'</p>'+homeCard(p)+'</div>';
+ }).filter(Boolean);
+ results.innerHTML='<h3 tabindex="-1">'+(suggestions.length?'Варианты для '+area+' м²':'Не нашли подтверждённую модель по этим условиям')+'</h3><p>Ориентир для '+need+' м²'+(need>area?' с запасом на условия помещения':'')+'. Точный подбор и стоимость монтажа подтвердит специалист.</p>'+
+ (suggestions.length?'<div class="cl-reco-grid">'+suggestions.join('')+'</div>':'<p>Измените бюджет или попросите специалиста проверить дополнительные варианты.</p>')+
+ '<a class="cl-primary" href="https://minsk-air-studio.kukresh.chatgpt.site/contacts#selection">Уточнить подбор и монтаж →</a>';
+ results.hidden=false;
+ syncHearts();
+ results.querySelector('h3').focus({preventScroll:true});
+ results.scrollIntoView({block:'nearest'});
+};
+for(const el of [size,budget])el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#cl-next').click();}};
