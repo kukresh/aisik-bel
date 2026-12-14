@@ -38,8 +38,8 @@
 .sky-item>div{justify-content:space-between}
 .sky-item strong{font-size:1.47em;letter-spacing:-.04em}
 .sky-item button[data-like]{font-size:1.1em;padding:4px}
-.sky-item a{display:block;font-weight:bold;overflow-wrap:anywhere}
-.sky-item img{width:100%;height:min(9vw,138px);object-fit:contain;margin:.25em auto .5em}
+.sky .sky-item a{display:block;font-weight:bold;overflow-wrap:anywhere}
+.sky .sky-item img{display:block;width:100%;height:min(9vw,138px);object-fit:contain;margin:.25em auto .5em}
 .sky-item small{font-size:.87em;color:#485263;margin:.35em 0 .85em}
 .sky-item>div:last-child{margin-top:auto;font-size:1.15em;flex-wrap:wrap}
 .sky-item .sky-blue{padding:.65em .8em;border-radius:8px;font-size:.69em;min-height:38px}

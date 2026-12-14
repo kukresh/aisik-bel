@@ -1,7 +1,8 @@
 const $=s=>document.querySelector(s), q=$('#sky-q'), field=$('#search');
 function find(){
+ const query=q.value.trim();
  $('#reset-filters').click();
- field.value=q.value.trim();
+ field.value=query;
  field.dispatchEvent(new Event('input',{bubbles:true}));
  $('#catalog').scrollIntoView();
 }
