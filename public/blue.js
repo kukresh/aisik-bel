@@ -40,3 +40,18 @@ for(const btn of cards)btn.onclick=()=>{
 };
 fav.onclick=$('#sky-back').onclick=()=>{only=!only;refresh();picks.scrollIntoView()};
 refresh();
+
+const brand=$('#brand');
+const makes=[...document.querySelectorAll('[data-make]')];
+function syncBrand(){
+ for(const button of makes)button.setAttribute('aria-pressed',String(brand.value===button.dataset.make));
+}
+for(const button of makes)button.onclick=()=>{
+ brand.value=button.dataset.make;
+ brand.dispatchEvent(new Event('input',{bubbles:true}));
+};
+brand.addEventListener('input',syncBrand);
+document.addEventListener('click',event=>{
+ if(event.target.closest('[data-room-area],#reset-filters'))syncBrand();
+});
+syncBrand();
