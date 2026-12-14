@@ -32,7 +32,7 @@ async function prepareProtection(){
 }
 void prepareProtection().catch(()=>{});
 function toast(message) {const el=$('#toast');el.textContent=message;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500);}
-function persist() {try{localStorage.setItem('aisik-cart-v1',JSON.stringify(cart));}catch{toast('Корзина работает до закрытия страницы: браузер запретил сохранение.');}renderCart();}
+function persist(render=true) {try{localStorage.setItem('aisik-cart-v1',JSON.stringify(cart));}catch{toast('Корзина работает до закрытия страницы: браузер запретил сохранение.');}if(render)renderCart();}
 function openDialog(id) {const dialog=$(id);if(!dialog.open)dialog.showModal();}
 function add(id) {
   if(!products.length){toast('Каталог ещё загружается. Попробуйте снова.');return;}
@@ -51,7 +51,7 @@ function renderCart() {
   $('#cart-total').textContent=money(totalCents(cart,products)/100);
   $('#cart-summary').hidden=!cart.length;
   if(!cart.length){$('#cart-items').innerHTML='<div class="empty"><h3>Здесь будет ваш комфорт</h3><p>Добавьте кондиционер из каталога.</p><button class="btn" data-close>Продолжить выбор</button></div>';return;}
-  $('#cart-items').innerHTML=cart.map(item=>{const p=products.find(p=>p.id===item.id);return `<article class="cart-item"><img src="${productImage(p)}" width="75" height="50" alt="Иллюстрация оборудования"><div><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${money(p.price*item.quantity)}</p>${item.installation?'<small>С монтажом · по расчёту</small>':''}<div class="qty-row"><button data-qty="${p.id}" data-delta="-1" aria-label="Уменьшить количество ${esc(p.model)}">−</button><span aria-label="Количество">${item.quantity}</span><button data-qty="${p.id}" data-delta="1" ${item.quantity>=MAX_QUANTITY?'disabled':''} aria-label="Увеличить количество ${esc(p.model)}">+</button><button class="remove" data-remove="${p.id}" aria-label="Удалить ${esc(p.model)}">Удалить</button></div></div></article>`;}).join('');
+  $('#cart-items').innerHTML=cart.map(item=>{const p=products.find(p=>p.id===item.id);return `<article class="cart-item"><img src="${productImage(p)}" width="75" height="50" alt="Иллюстрация оборудования"><div><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${money(p.price*item.quantity)}</p>${(item.installation||/^(Настенные|Кассетные|Канальные|Напольно-потолочные|Колонные|Полупромышленные)$/.test(p.productType))?`<label class="cart-mount"><input type="checkbox" data-cart-mount="${esc(p.id)}" ${item.installation?'checked':''}> Нужен монтаж</label>`:''}<div class="qty-row"><button data-qty="${p.id}" data-delta="-1" aria-label="Уменьшить количество ${esc(p.model)}">−</button><span aria-label="Количество">${item.quantity}</span><button data-qty="${p.id}" data-delta="1" ${item.quantity>=MAX_QUANTITY?'disabled':''} aria-label="Увеличить количество ${esc(p.model)}">+</button><button class="remove" data-remove="${p.id}" aria-label="Удалить ${esc(p.model)}">Удалить</button></div></div></article>`;}).join('');
 }
 function renderProducts() {
   if(!$('#products'))return;
@@ -80,7 +80,7 @@ function renderProducts() {
 function quick(id) {
   const p=products.find(p=>p.id===id);if(!p)return;
   const hasPhoto=typeof p.photoPath==='string' && p.photoPath.startsWith('/model-photos/');
-  $('#quick-content').innerHTML=`<p class="eyebrow">${esc(p.brand)} · ${esc(p.productType)}</p><h2 id="quick-title">${esc(p.model)}</h2><div class="quick-image"><img src="${productImage(p)}" width="620" height="300" alt="${hasPhoto?esc(p.brand+' '+p.model):'Условная иллюстрация оборудования'}"></div><p class="quick-description">${esc(p.description)}</p><p class="small">${stockLabels[p.availability]}. Дата исходного прайса: ${esc(p.priceDate.split('-').reverse().join('.'))}. Наличие и характеристики подтвердим при подборе.${hasPhoto?'':' Изображение условное.'}</p>${specificationTable(p)}<div class="quick-price">${money(p.price)}</div>${canOrder(p)?`<button class="btn" data-add="${p.id}">В корзину</button>`:''} <button class="btn outline" data-lead="${esc('Подбор модели '+p.brand+' '+p.model)}">${p.price===null?'Уточнить цену':'Помогите с выбором'}</button>`;
+  $('#quick-content').innerHTML=`<p class="eyebrow">${esc(p.brand)} · ${esc(p.productType)}</p><h2 id="quick-title">${esc(p.model)}</h2><div class="quick-image"><img src="${productImage(p)}" width="620" height="300" alt="${hasPhoto?esc(p.brand+' '+p.model):'Условная иллюстрация оборудования'}"></div><p class="quick-description">${esc(p.description.replaceAll('Монтаж рассчитывается отдельно.','Стоимость монтажа уточняйте у менеджера.'))}</p><p class="small">${stockLabels[p.availability]}. Дата исходного прайса: ${esc(p.priceDate.split('-').reverse().join('.'))}. Наличие и характеристики подтвердим при подборе.${hasPhoto?'':' Изображение условное.'}</p>${specificationTable(p)}<div class="quick-price">${money(p.price)}</div>${canOrder(p)?`<button class="btn" data-add="${p.id}">В корзину</button>`:''} <button class="btn outline" data-lead="${esc('Подбор модели '+p.brand+' '+p.model)}">${p.price===null?'Уточнить цену':'Помогите с выбором'}</button>`;
   openDialog('#quick-dialog');
 }
 async function submitForm(form, order=false) {
@@ -136,6 +136,14 @@ document.addEventListener('click',event=>{
   if(target.id==='menu-toggle'){const expanded=target.getAttribute('aria-expanded')==='true';target.setAttribute('aria-expanded',String(!expanded));$('#nav').classList.toggle('is-open',!expanded);}
   if(target.closest('#nav')&&target.tagName==='A'){$('#nav').classList.remove('is-open');$('#menu-toggle').setAttribute('aria-expanded','false');}
   if(target.id==='reset-filters'){selectedRoomArea=0;for(const id of ['#search','#brand','#category','#max-price','#equipment-type','#availability',...climateFilterIds]){const field=$(id);if(field)field.value='';}$('#sort').value='default';currentPage=1;renderProducts();}
+});
+document.addEventListener('change',event=>{
+ const input=event.target;
+ if(!input.matches?.('[data-cart-mount]'))return;
+ const item=cart.find(x=>x.id===input.dataset.cartMount);
+ if(!item)return;
+ if(input.checked)item.installation=true;else delete item.installation;
+ persist(false);
 });
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}}));
 document.querySelectorAll('[data-lead-form]').forEach(form=>form.addEventListener('submit',event=>{event.preventDefault();submitForm(form);}));

@@ -115,7 +115,7 @@ $('#cl-next').onclick=()=>{
   seen.add(p.id);
   return '<div class="cl-reco"><span class="cl-reco-label">'+['Эконом','Оптимальный','Премиум'][i]+'</span><p>По данным модели: до '+Number(p.specs.areaM2)+' м². '+(i===0?'Самый доступный вариант из подходящих.':i===1?'Средний ценовой диапазон среди подходящих.':'Вариант из верхнего ценового диапазона.')+'</p>'+homeCard(p)+'</div>';
  }).filter(Boolean);
- results.innerHTML='<h3 tabindex="-1">'+(suggestions.length?'Варианты для '+area+' м²':'Не нашли подтверждённую модель по этим условиям')+'</h3><p>Ориентир для '+need+' м²'+(need>area?' с запасом на условия помещения':'')+'. Точный подбор и стоимость монтажа подтвердит специалист.</p>'+
+ results.innerHTML='<h3 tabindex="-1">'+(suggestions.length?'Варианты для '+area+' м²':'Не нашли подтверждённую модель по этим условиям')+'</h3><p>Ориентир для '+need+' м²'+(need>area?' с запасом на условия помещения':'')+'. Точный подбор подтвердит специалист. Стоимость монтажа уточняйте у менеджера.</p>'+
  (suggestions.length?'<div class="cl-reco-grid">'+suggestions.join('')+'</div>':'<p>Измените бюджет или попросите специалиста проверить дополнительные варианты.</p>')+
  '<a class="cl-primary" href="https://minsk-air-studio.kukresh.chatgpt.site/contacts#selection">Уточнить подбор и монтаж →</a>';
  const quoteLink=results.querySelector('a.cl-primary');
