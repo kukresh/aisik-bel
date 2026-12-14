@@ -1,3 +1,5 @@
+import {products} from './store.js';
+import {escapeHtml as e,productUrl,productImage,formatMoney} from './product-card.js';
 const $=s=>document.querySelector(s), q=$('#sky-q'), field=$('#search');
 function find(){
  const query=q.value.trim();
@@ -20,6 +22,14 @@ let saved=new Set(), only=false;
 try{saved=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
 function refresh(){
  let visible=0;
+ picks.querySelectorAll('[data-extra]').forEach(x=>x.remove());
+ if(only)for(const p of products.filter(p=>saved.has(p.id)&&!cards.some(b=>b.dataset.like===p.id))){
+  const item=document.createElement('article');
+  item.className='sky-item';item.dataset.extra='';
+  item.innerHTML='<div><strong>'+e(p.brand)+'</strong><button aria-label="Убрать из избранного">×</button></div><a href="'+e(productUrl(p))+'"><img src="'+e(productImage(p))+'" alt=""><b>'+e(p.model)+'</b></a><small>'+formatMoney(p.price)+'</small>';
+  item.querySelector('button').onclick=()=>{saved.delete(p.id);try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{}refresh()};
+  picks.querySelector('.sky-grid').append(item);visible++;
+ }
  for(const btn of cards){
    const liked=saved.has(btn.dataset.like);
    btn.setAttribute('aria-pressed',String(liked));
@@ -27,7 +37,7 @@ function refresh(){
    if(liked)visible++;
  }
  fav.setAttribute('aria-pressed',String(only));
- fav.classList.toggle('has-items',visible>0);
+ fav.classList.toggle('has-items',saved.size>0);
  picks.querySelector('h2').textContent=only?'Избранное':'Популярные модели';
  $('#sky-empty').hidden=!only||visible>0;
  $('#sky-back').hidden=!only;

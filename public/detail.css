@@ -1,0 +1,119 @@
+:root{--blue:#0645e5;--paper:white;--ink:#080b13;--line:#d9dfe9;scroll-padding-top:18px}
+.pd-wrap{width:min(96%,1510px);margin:auto}
+.pd-head,.pd-logo,.pd-primary,.pd-head [role=search],.pd-title,.pd button,.pd-head button,.pd-facts dt,.pd-facts dl div,.pd-order label,.pd-stripe .pd-wrap>div,.pd-options :is(a,button){display:flex;align-items:center;gap:12px}
+.pd-head{gap:clamp(12px,2.4vw,36px);padding:13px 0;border-bottom:1px solid var(--line);font-size:clamp(16px,1.7vw,26px)}
+.pd-logo{font-size:1.55em;letter-spacing:-.05em;font-weight:900;-webkit-text-stroke:.025em;white-space:nowrap}
+.pd-logo span{color:var(--blue);font-size:1.4em;line-height:1}
+.pd button,.pd-head button{color:inherit;background:transparent;padding:0;justify-content:center}
+.pd svg,.pd-head svg{width:1.4em;height:1.4em;flex:none}
+.pd-head [role=search]{border:1px solid #aeb8c7;flex:1;min-width:0;border-radius:10px;padding:0 12px;height:2.25em}
+.pd-head input{border:0;min-width:0;flex:1;font-size:max(16px,.83em);outline:none}
+.pd-head [role=search]:focus-within{outline:2px solid var(--blue)}
+.pd-head button{position:relative;min-height:40px}
+.pd-head sup{position:absolute;right:-8px;top:-3px;background:var(--blue);color:white;font-size:12px;border-radius:20px;padding:3px 6px}
+.pd .pd-primary,.pd-head .pd-primary{background:var(--blue);color:white;justify-content:center;font-weight:700;border-radius:10px;padding:.52em 1.15em}
+.pd-head .pd-primary svg{width:1.14em;height:1.14em}
+.pd .pd-primary:hover,.pd-head .pd-primary:hover{background:#0033b7}
+.pd .crumbs{font-size:clamp(14px,1.25vw,19px);color:#4b5462;margin:20px 0;display:flex;flex-wrap:wrap;gap:12px}
+.pd a:hover,.pd-head button:hover{color:var(--blue)}
+.pd-title{justify-content:space-between}
+.pd-title h1{font-size:clamp(32px,3.8vw,60px);letter-spacing:-.045em;line-height:1.08;overflow-wrap:anywhere;-webkit-text-stroke:.02em}
+#pd-like{font-size:clamp(16px,1.45vw,22px);font-weight:bold;flex:none;min-height:44px}
+#pd-like[aria-pressed=true],.pd-head .filled{color:var(--blue)}
+#pd-like[aria-pressed=true] svg,.filled svg{fill:#daeaff}
+.pd-type{font-size:clamp(17px,1.8vw,26px);color:#646b78;margin:10px 0 28px}
+.pd-grid{display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:1.5vw;font-size:clamp(16px,1.52vw,23px)}
+.pd-grid>*{min-width:0}
+#pd-zoom{width:100%;aspect-ratio:1.1;position:relative;background:linear-gradient(145deg,#e1f3ff,#d6e8fa);border-radius:16px;cursor:zoom-in;padding:5%;overflow:hidden}
+#pd-zoom img,.pd-thumb img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+#pd-zoom svg{position:absolute;top:12px;right:12px;border-radius:8px;background:white;color:#103579;padding:6px;width:40px;height:40px}
+.pd .pd-thumb{margin-top:12px;padding:5px;width:22%;aspect-ratio:1.24;border:2px solid var(--blue);border-radius:12px;background:#eff6ff;overflow:hidden}
+.pd-gallery p,.pd-order small{display:block;color:#465064;font-size:max(13px,.72em);line-height:1.4;margin-top:8px}
+.pd h2{font-size:clamp(24px,2.38vw,36px);letter-spacing:-.035em;line-height:1.12}
+.pd-facts{padding:4px 1.65vw;border-inline:1px solid var(--line)}
+.pd-facts dl{margin:1em 0 1.32em}
+.pd-facts dl div{justify-content:space-between;border-bottom:1px solid var(--line);padding:.66em 0}
+.pd-facts dt{color:#454b55;gap:.7em}
+.pd-facts svg{color:var(--blue)}
+.pd-facts dd{margin:0;text-align:right;font-weight:bold;overflow-wrap:anywhere}
+.pd-facts a,#pd-ask,#specifications a,.pd dialog a,#pd-result a{font-weight:bold;color:var(--blue)}
+.pd-order{background:#e2f2ff;align-self:start;padding:1.1em;border-radius:16px}
+.pd-order strong{display:block;font-size:2.55em;letter-spacing:-.055em;line-height:1.04;margin:.32em 0 .1em;overflow-wrap:anywhere}
+.pd-order p{color:#414c60}
+.pd-order fieldset{margin:.92em 0 0;padding:0;border:0;min-width:0;display:grid;gap:10px}
+.pd-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.pd-order label{border:2px solid #d5dce7;cursor:pointer;background:white;font-size:1.1em;font-weight:700;border-radius:10px;padding:.61em .8em}
+.pd-order label:has(:checked){border-color:var(--blue)}
+.pd-order input{accent-color:var(--blue);width:1.15em;height:1.15em;margin:0}
+.pd-order label small{font-weight:400;margin:2px 0 0}
+.pd-order .pd-primary{margin-top:1em;font-size:1.16em;width:100%;min-height:52px;text-align:center}
+.pd-order a.pd-primary:hover{color:white}
+#pd-ask{margin:.8em auto 0;font-weight:bold;min-height:36px}
+.pd-stripe{margin:30px 0 40px;background:#052568;color:#fff}
+.pd-stripe .pd-wrap{display:grid;grid-template-columns:1fr 1.07fr 1fr;gap:2%;align-items:center;padding:20px 0;font-size:clamp(16px,1.55vw,24px)}
+.pd-stripe h2{font-size:1.9em}
+.pd-stripe .pd-wrap>div,.pd-stripe button{min-height:76px;border-radius:11px;padding:8px 16px}
+.pd-stripe .pd-wrap>div{background:white;color:var(--ink);font-size:.87em;overflow-wrap:anywhere}
+.pd-stripe img{width:24%;height:58px;object-fit:contain}
+.pd-stripe button{border:2px dashed #d1e4ff;font-weight:700}
+.pd-stripe button:hover{background:#174496}
+#specifications{display:grid;grid-template-columns:1fr 1.3fr;gap:6%;padding:12px 0 60px}
+#specifications p,.pd dialog p{line-height:1.55;color:#4b5668;margin:16px 0}
+#specifications .model-specifications{margin:0;padding:0}
+#specifications dl>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}
+#specifications dd{margin:0;font-weight:bold;text-align:right;overflow-wrap:anywhere}
+.pd dialog{width:min(92vw,650px);border:none;border-radius:18px;padding:28px;max-height:85dvh;color:var(--ink)}
+.pd dialog::backdrop{background:#01173199}
+.pd .pd-close{float:right;width:38px;height:38px;font-size:28px;background:#edf5ff;border-radius:50%}
+#pd-view{width:min(94vw,1040px)}
+#pd-view img{width:100%;height:65dvh;object-fit:contain}
+#pd-contact a{display:block;margin:20px 0}
+#pd-picker input{width:100%;padding:12px;border:1px solid #b4c2d6;border-radius:9px;margin:20px 0 0}
+.pd-options{max-height:52dvh;overflow:auto}
+.pd-options>div{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.pd-options :is(a,button):not([data-unsave]){flex:1;justify-content:flex-start;text-align:left;padding:12px 4px;color:var(--ink);font-weight:bold;overflow-wrap:anywhere}
+.pd-options :is(a,button):hover{background:#eef6ff}
+.pd-options img{width:68px;height:52px;object-fit:contain}
+.pd-options b{margin-left:auto;color:var(--blue)}
+.pd-options small{display:block;color:#566578;margin-top:4px;font-weight:400}
+.pd-options [data-unsave]{padding:12px;font-size:24px}
+#pd-result{margin-bottom:40px}
+#pd-result table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:20px}
+#pd-result :is(td,th){border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere;padding:14px}
+#pd-result thead{background:#edf5ff}
+@media(max-width:980px){
+ .pd-grid{grid-template-columns:1fr 1fr;gap:20px}
+ .pd-facts{grid-row:2;grid-column:1/-1;border:0;padding:0}
+ .pd-stripe .pd-wrap{grid-template-columns:1fr 1fr;gap:14px}
+ .pd-stripe h2{grid-column:1/-1}
+ .pd-order strong{font-size:2.25em}
+ .pd-head{gap:12px}
+}
+@media(max-width:680px){
+ .pd-wrap{width:92%}
+ .pd-head{flex-wrap:wrap;justify-content:space-between;gap:10px}
+ .pd-head .pd-logo{margin-right:auto;gap:6px;font-size:23px}
+ .pd-head .pd-primary{order:3;min-height:44px;padding:8px}
+ .pd-head [role=search]{order:4;flex-basis:50%;height:44px;padding:0 6px;gap:0}
+ .pd-head input{font-size:16px}
+ .pd-head button{min-width:32px}
+ .pd .crumbs{font-size:13px;gap:6px;margin:14px 0}
+ .pd-title h1{font-size:clamp(24px,6.6vw,32px)}
+ #pd-like span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #pd-like{width:40px;font-size:19px}
+ .pd-type{margin:6px 0 14px;font-size:16px}
+ .pd-grid,.pd-stripe .pd-wrap,#specifications{grid-template-columns:1fr;gap:20px}
+ .pd-facts{grid-row:auto;grid-column:auto}
+ .pd-facts dl{margin:8px 0 12px}
+ .pd-facts dl div{padding:8px 0}
+ #pd-zoom{aspect-ratio:1.65;padding:3%}
+ .pd .pd-thumb{display:none}
+ .pd-order{padding:20px}
+ .pd-stripe .pd-wrap{gap:12px}
+ .pd-stripe button,.pd-stripe .pd-wrap>div{min-height:54px}
+ .pd-stripe h2{font-size:25px}
+ .pd dialog{padding:16px}
+ .pd-options img{width:42px}
+ .pd-options :is(button,a){font-size:14px;gap:6px}
+ #pd-result :is(td,th){padding:9px 5px;font-size:13px}
+}

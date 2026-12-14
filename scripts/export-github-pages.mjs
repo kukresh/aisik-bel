@@ -1,3 +1,4 @@
+import {detail} from './detail.mjs';
 import {blueHome} from "./blue-home.mjs";
 import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync,cpSync,existsSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -15,6 +16,7 @@ const urls=[...readFileSync('public/sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/
 const template=readFileSync('site-content/catalog/index.html','utf8');
 const {productCard}=await import('../public/product-card.js');
 const photoCatalog=JSON.parse(readFileSync('public/store-products.json','utf8')).products;
+const byId=new Map(photoCatalog.map(p=>[p.id,p]));let rendered=0;
 const homeTemplate=readFileSync('site-content/index.html','utf8');
 function rewrite(s){return s.replace(/(href|src|action)="\/(?!\/)([^"]*)"/g,(_,a,p)=>`${a}="${base}/${p}"`);}
 for(const path of urls){
@@ -23,9 +25,14 @@ for(const path of urls){
  else if(/^\/brands\/.+/.test(path)){const m=path.match(/^\/brands\/([^/]+)(?:\/page\/(\d+))?$/);html=brandPage(template,decodeURIComponent(m[1]),Number(m[2]||1));}
  else{const file='site-content/'+(path==='/'?'':path.replace(/^\/|\/$/g,'')+'/')+'index.html';if(existsSync(file))html=readFileSync(file,'utf8');}
  if(!html)throw Error('Missing page '+path);
+ if(path.startsWith('/catalog/product/')){
+   html=detail(html,byId.get(path.split('/').at(-1)));
+   if(!html.includes('id="pd-compare"')||!html.includes('class="pd-head pd-wrap"')||!html.includes('id="cart-dialog"'))throw Error('Missing product UI '+path);
+   rendered++;
+ }
  if(path==="/")html=blueHome(html,photoCatalog);
  html=html.replace(/<nav class="mobile-conversion"[\s\S]*?<\/nav>/g,'');
- if(path!=='/'&&!html.includes('class="sticky-contact"'))html=html.replace('</body>',"<nav class=\"sticky-contact\" aria-label=\"Быстрая связь\"><div class=\"wrap sticky-contact-inner\"><div class=\"sticky-contact-info\"><a href=\"tel:+375291933373\" class=\"sticky-contact-number\">+375 (29) 193-33-73</a><span>Ежедневно 9:00–19:00</span></div><a class=\"btn sticky-call\" href=\"tel:+375291933373\" aria-label=\"Позвонить в Айсик Бел\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" width=\"19\" height=\"19\"><path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 6.1 6.1l1.3-1.3a2 2 0 0 1 2-.6l3 .7a2 2 0 0 1 1.7 2z\"/></svg>Позвонить</a></div></nav>"+'</body>');
+ if(path!=='/'&&!path.startsWith('/catalog/product/')&&!html.includes('class="sticky-contact"'))html=html.replace('</body>',"<nav class=\"sticky-contact\" aria-label=\"Быстрая связь\"><div class=\"wrap sticky-contact-inner\"><div class=\"sticky-contact-info\"><a href=\"tel:+375291933373\" class=\"sticky-contact-number\">+375 (29) 193-33-73</a><span>Ежедневно 9:00–19:00</span></div><a class=\"btn sticky-call\" href=\"tel:+375291933373\" aria-label=\"Позвонить в Айсик Бел\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" width=\"19\" height=\"19\"><path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 6.1 6.1l1.3-1.3a2 2 0 0 1 2-.6l3 .7a2 2 0 0 1 1.7 2z\"/></svg>Позвонить</a></div></nav>"+'</body>');
  if(path==='/'||/^\/catalog(?:\/page\/\d+)?$/.test(path)){const pool=path==='/'?photoCatalog.filter(p=>p.productType==='Настенные'):photoCatalog;const page=Number(path.match(/\/page\/(\d+)/)?.[1]||1);html=html.replace(/(<div class="products" id="products">)[\s\S]*?(<\/div><div class="empty")/,(_,a,b)=>a+pool.slice((page-1)*24,path==='/'?8:page*24).map(productCard).join('')+b);}
 
  // Collect personal information only on the server-backed site.
@@ -33,7 +40,9 @@ for(const path of urls){
  html=html.replace('type="module" src="/store.js"','type="module" src="/store.js"');
  const dir=out+(path==='/'?'':path);mkdirSync(dir,{recursive:true});writeFileSync(dir+'/index.html',rewrite(html));
 }
-for(const name of ['living.webp','blue.js','blue.css','sky.webp','cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg','split-system-illustration.svg'])copyFileSync('public/'+name,out+'/'+name);
+if(rendered!==photoCatalog.length)throw Error('Product count mismatch '+rendered);
+console.log('Verified product pages: '+rendered);
+for(const name of ['detail.js','detail.css','detail-facts.js','living.webp','blue.js','blue.css','sky.webp','cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg','split-system-illustration.svg'])copyFileSync('public/'+name,out+'/'+name);
 if(existsSync('public/model-photos'))cpSync('public/model-photos',out+'/model-photos',{recursive:true});
 if(existsSync('public/photo-sync-report.json'))copyFileSync('public/photo-sync-report.json',out+'/photo-sync-report.json');
 let js=readFileSync('public/store.js','utf8');

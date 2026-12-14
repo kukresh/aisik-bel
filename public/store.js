@@ -28,14 +28,17 @@ function add(id) {
   if(!product||!canOrder(product)){toast('Цена или поставка этой модели уточняется через подбор.');return;}
   if(!item&&cart.length>=12){toast('В одном заказе до 12 разных моделей. Отправьте текущий заказ, чтобы продолжить.');return;}
   if(item?.quantity===MAX_QUANTITY){toast('До 20 единиц одной модели в заказе.');return;}
-  cart=changeQuantity(cart,id,(item?.quantity||0)+1,products);persist();toast('Добавлено в корзину');
+  cart=changeQuantity(cart,id,(item?.quantity||0)+1,products);
+  const mount=document.querySelector('.pd-order input[name="mount"]:checked');
+  if(mount)cart.find(x=>x.id===id).installation=mount.value==='yes';
+  persist();toast('Добавлено в корзину');
 }
 function renderCart() {
   $('#cart-count').textContent=cart.reduce((n,item)=>n+item.quantity,0);
   $('#cart-total').textContent=money(totalCents(cart,products)/100);
   $('#cart-summary').hidden=!cart.length;
   if(!cart.length){$('#cart-items').innerHTML='<div class="empty"><h3>Здесь будет ваш комфорт</h3><p>Добавьте кондиционер из каталога.</p><button class="btn" data-close>Продолжить выбор</button></div>';return;}
-  $('#cart-items').innerHTML=cart.map(item=>{const p=products.find(p=>p.id===item.id);return `<article class="cart-item"><img src="${productImage(p)}" width="75" height="50" alt="Иллюстрация оборудования"><div><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${money(p.price*item.quantity)}</p><div class="qty-row"><button data-qty="${p.id}" data-delta="-1" aria-label="Уменьшить количество ${esc(p.model)}">−</button><span aria-label="Количество">${item.quantity}</span><button data-qty="${p.id}" data-delta="1" ${item.quantity>=MAX_QUANTITY?'disabled':''} aria-label="Увеличить количество ${esc(p.model)}">+</button><button class="remove" data-remove="${p.id}" aria-label="Удалить ${esc(p.model)}">Удалить</button></div></div></article>`;}).join('');
+  $('#cart-items').innerHTML=cart.map(item=>{const p=products.find(p=>p.id===item.id);return `<article class="cart-item"><img src="${productImage(p)}" width="75" height="50" alt="Иллюстрация оборудования"><div><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${money(p.price*item.quantity)}</p>${item.installation?'<small>С монтажом · по расчёту</small>':''}<div class="qty-row"><button data-qty="${p.id}" data-delta="-1" aria-label="Уменьшить количество ${esc(p.model)}">−</button><span aria-label="Количество">${item.quantity}</span><button data-qty="${p.id}" data-delta="1" ${item.quantity>=MAX_QUANTITY?'disabled':''} aria-label="Увеличить количество ${esc(p.model)}">+</button><button class="remove" data-remove="${p.id}" aria-label="Удалить ${esc(p.model)}">Удалить</button></div></div></article>`;}).join('');
 }
 function renderProducts() {
   if(!$('#products'))return;
@@ -142,3 +145,5 @@ try {
   toast('Не удалось загрузить каталог. Обновите страницу.');
   document.querySelectorAll('[data-add],[data-quick],#checkout-form button').forEach(button=>button.disabled=true);
 }
+
+export {products};
