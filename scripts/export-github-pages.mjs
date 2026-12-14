@@ -43,7 +43,7 @@ for(const path of urls){
  // Collect personal information only on the server-backed site.
  html=html.replace(/<form\b[\s\S]*?<\/form>/g,form=>`<div class="${form.includes('id="checkout-form"')?'cart-checkout':'pages-order'}"><p>Для подбора и отправки заявки перейдите к оформлению.</p><a class="btn" href="${live}/contacts">Оставить заявку</a></div>`);
  html=html.replace('type="module" src="/store.js"','type="module" src="/store.js"');
- const dir=out+(path==='/'?'':path);mkdirSync(dir,{recursive:true});writeFileSync(dir+'/index.html',rewrite(html));
+ const dir=out+(path==='/'?'':path.startsWith('/brands/')?decodeURIComponent(path):path);mkdirSync(dir,{recursive:true});writeFileSync(dir+'/index.html',rewrite(html));
 }
 if(rendered!==photoCatalog.length)throw Error('Product count mismatch '+rendered);
 console.log('Verified product pages: '+rendered);
