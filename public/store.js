@@ -1,6 +1,6 @@
 import {specificationTable} from './product-specs.js';
 import {normalizeCart, changeQuantity, totalCents, MAX_QUANTITY} from './cart.js';
-import {productCard, productImage, stockLabels, canOrder, formatMoney} from './product-card.js';
+import {homeCard,productCard, productImage, stockLabels, canOrder, formatMoney} from './product-card.js';
 const $ = (s, root=document) => root.querySelector(s);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = formatMoney;
@@ -55,7 +55,7 @@ function renderProducts() {
   if(sort==='brand')shown.sort((a,b)=>(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'ru'));
   const pages=Math.max(1,Math.ceil(shown.length/pageSize));currentPage=Math.max(1,Math.min(currentPage,pages));
   const start=(currentPage-1)*pageSize;
-  $('#products').innerHTML=shown.slice(start,start+pageSize).map(productCard).join('');
+  $('#products').innerHTML=shown.slice(start,start+pageSize).map(document.querySelector('#sky-picks')?p=>homeCard(p,true):productCard).join('');
   $('#empty-products').hidden=shown.length>0;
   $('#catalog-status').textContent=shown.length?`Модели ${start+1}–${Math.min(start+pageSize,shown.length)} из ${shown.length}. Всего в каталоге: ${pool.length}`:`Найдено моделей: 0 из ${pool.length}`;
   const activeBrand=document.querySelector('meta[name="catalog-brand"]')?.content;
