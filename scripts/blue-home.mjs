@@ -14,9 +14,12 @@ export function blueHome(html,products){
  }
  const minPrice=Math.min(...products.filter(p=>p.productType==='Настенные'&&p.availability==='in_stock'&&canOrder(p)).map(p=>p.price));
  const header=`<header class="sky sky-head"><div class="sky-row"><a href="/" class="sky-logo"><span>❄</span>Айсик Бел</a>
- <nav><a href="/brands/">Бренды</a><a href="#selection">Монтаж</a><a href="#service">Сервис</a><a href="/contacts/">Контакты</a></nav>
+ <nav class="sky-main-nav" aria-label="Разделы сайта"><a href="/brands/">Бренды</a><a href="#selection">Монтаж</a><a href="#service">Сервис</a><a href="/contacts/">Контакты</a></nav>
  <button data-open-cart aria-label="Корзина">${cart}<sup id="cart-count">0</sup></button></div>
- <div class="sky-tools"><a href="/catalog/#catalog" class="sky-blue" aria-label="Каталог">${svg('M2 5h20M2 12h20M2 19h20')}Каталог</a>
+ <div class="sky-tools"><details class="sky-menu" id="sky-menu">
+ <summary class="sky-blue" aria-label="Меню сайта" aria-controls="sky-menu-links">${svg('M2 5h20M2 12h20M2 19h20')}<span>Меню</span></summary>
+ <nav class="sky-menu-links" id="sky-menu-links" aria-label="Меню сайта"><a href="/catalog/">Каталог</a><a href="/brands/">Бренды</a><a href="#selection">Монтаж</a><a href="#service">Сервис</a><a href="/contacts/">Контакты</a></nav>
+ </details>
  <div role="search">${search}<input type="search" id="sky-q" placeholder="Найти модель или бренд" aria-label="Найти модель или бренд"><button id="sky-find" class="sky-blue" aria-label="Искать">${search}</button></div>
  <button id="sky-fav" aria-label="Избранное" aria-pressed="false">${heart}</button><button data-open-cart aria-label="Открыть корзину">${svg('M4 7h16l2 15H2ZM8 10V6a4 4 0 0 1 8 0v4')}</button></div></header>`;
  const body=`<div class="sky"> <section class="cl-hero" aria-labelledby="cl-title">

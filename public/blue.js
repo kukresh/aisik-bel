@@ -124,3 +124,14 @@ $('#cl-next').onclick=()=>{
  results.scrollIntoView({block:'nearest'});
 };
 for(const el of [size,budget])el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#cl-next').click();}};
+
+const siteMenu=$('#sky-menu');
+document.addEventListener('click',event=>{
+ if(siteMenu.open&&(!siteMenu.contains(event.target)||event.target.closest('#sky-menu-links a')))siteMenu.open=false;
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&siteMenu.open){
+  siteMenu.open=false;
+  siteMenu.querySelector('summary').focus();
+ }
+});
