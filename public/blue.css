@@ -187,3 +187,10 @@
  .sky-grid,#products{column-gap:9px}
 }
 @media(max-width:359px){.sky-grid,#products{grid-template-columns:minmax(0,1fr)}}
+
+/* Extend the model link across the card, keeping independent controls above it. */
+.unit-card{position:relative;isolation:isolate}
+.unit-card h3 a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.unit-card h3 a::after{content:"";position:absolute;inset:0;z-index:1;border-radius:16px;cursor:pointer}
+.unit-card h3 a:focus-visible::after{outline:3px solid var(--blue);outline-offset:2px}
+.unit-card :is(button,summary,.unit-more,.unit-photo){position:relative;z-index:2}
