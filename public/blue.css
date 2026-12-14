@@ -45,8 +45,6 @@
 .sky-item .sky-blue{padding:.65em .8em;border-radius:8px;font-size:.69em;min-height:38px}
 #sky-picks{margin-bottom:26px}
 #sky-back{margin-top:16px}
-body .sticky-contact{position:static}
-body:has(.sticky-contact){padding-bottom:0}
 @media(max-width:900px){
 .sky{width:95%}.sky-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sky-item{font-size:17px}.sky-item img{height:115px}.sky-area b{display:none}.sky .sky-area{font-size:14px}.sky-area button,.sky-area a{padding:.7em}
 .sky-tools>button{width:7%}.sky-tools>a{width:20%}.sky-ad a{font-size:16px}.sky-row nav{gap:1.5em}
