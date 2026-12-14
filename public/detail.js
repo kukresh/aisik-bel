@@ -19,7 +19,7 @@ function toggle(k){
 paint();
 like.onclick=()=>toggle(id);
 for(const btn of document.querySelectorAll('#pd-zoom,.pd-thumb'))btn.onclick=()=>$('#pd-view').showModal();
-$('#pd-ask').onclick=()=>$('#pd-contact').showModal();
+if($('#pd-ask'))$('#pd-ask').onclick=()=>$('#pd-contact').showModal();
 const picker=$('#pd-picker'), field=picker.querySelector('input'),options=picker.querySelector('.pd-options'),result=$('#pd-result');
 let mode;
 function draw(){
@@ -38,7 +38,7 @@ function show(next){
  draw();picker.showModal();field.focus();
 }
 $('#pd-saved').onclick=()=>show('saved');
-$('#pd-compare').onclick=()=>show('compare');
+if($('#pd-compare'))$('#pd-compare').onclick=()=>show('compare');
 $('#pd-go').onclick=()=>show('search');
 $('#pd-query').onkeydown=ev=>{if(ev.key==='Enter')show('search')};
 field.oninput=draw;
@@ -54,3 +54,8 @@ options.onclick=ev=>{
  result.querySelector('button').onclick=()=>{result.hidden=true;$('#pd-compare').focus()};
  picker.close();result.hidden=false;result.scrollIntoView();
 };
+
+if(location.hash==='#installation'){
+ const radio=document.querySelector('[name="mount"][value="yes"]');
+ if(radio){radio.checked=true;radio.closest('aside').scrollIntoView({block:'center'});}
+}

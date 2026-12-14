@@ -19,7 +19,7 @@ export function blueHome(html,products){
    if(picks.length===4)break;
  }
  const header=`<header class="sky sky-head"><div class="sky-row"><a href="/" class="sky-logo"><span>❄</span>Айсик Бел</a>
- <nav><a href="#selection">Монтаж</a><a href="#service">Сервис</a><a href="/contacts/">Контакты</a></nav>
+ <nav><a href="/brands/">Бренды</a><a href="#selection">Монтаж</a><a href="#service">Сервис</a><a href="/contacts/">Контакты</a></nav>
  <button data-open-cart aria-label="Корзина">${cart}<sup id="cart-count">0</sup></button></div>
  <div class="sky-tools"><a href="/catalog/#catalog" class="sky-blue" aria-label="Каталог">${svg('M2 5h20M2 12h20M2 19h20')}Каталог</a>
  <div role="search">${search}<input type="search" id="sky-q" placeholder="Найти модель или бренд" aria-label="Найти модель или бренд"><button id="sky-find" class="sky-blue" aria-label="Искать">${search}</button></div>

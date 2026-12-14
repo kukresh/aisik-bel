@@ -7,13 +7,15 @@ const heart=svg('M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z');
 const bag=svg('M1 3h3l3 13h13l2-10H5M9 20a1 1 0 1 0 .1 0M18 20a1 1 0 1 0 .1 0');
 const magnifier=svg('M17 17l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0');
 const close='<button type="button" class="pd-close" aria-label="Закрыть" data-close>×</button>';
+ const head=`<header class="pd-head pd-wrap"><a class="pd-logo" href="/"><span>❄</span> Айсик Бел</a><a class="pd-primary" href="/catalog/#catalog">${svg('M2 5h20M2 12h20M2 19h20')}Каталог</a>
+ <div role="search"><input id="pd-query" type="search" aria-label="Найти модель или бренд" placeholder="Найти модель или бренд"><button id="pd-go" aria-label="Искать">${magnifier}</button></div>
+ <button id="pd-saved" aria-label="Избранное">${heart}</button><button data-open-cart aria-label="Корзина">${bag}<sup id="cart-count">0</sup></button></header>`;
+const picker=` <dialog id="pd-picker">${close}<h2></h2><input type="search" aria-label="Поиск в списке" placeholder="Введите бренд или модель"><div class="pd-options"></div></dialog>`;
+export {head,picker,icons,heart,close};
 export function detail(html,p){
  const brand=e(p.brand),model=e(p.model),id=e(p.id),photo=productImage(p),real=photo.startsWith('/model-photos/'),series=p.series&&p.series.length<=30&&!p.model.toLowerCase().includes(p.series.toLowerCase())?e(p.series)+' ':'';
  const name=brand+' '+series+model, type=e(p.productType), order=canOrder(p);
  const crumbs=html.match(/<nav class="crumbs"[^>]*>.*?<\/nav>/s)?.[0].replace('>Каталог<','>Кондиционеры<')||'';
- const head=`<header class="pd-head pd-wrap"><a class="pd-logo" href="/"><span>❄</span> Айсик Бел</a><a class="pd-primary" href="/catalog/#catalog">${svg('M2 5h20M2 12h20M2 19h20')}Каталог</a>
- <div role="search"><input id="pd-query" type="search" aria-label="Найти модель или бренд" placeholder="Найти модель или бренд"><button id="pd-go" aria-label="Искать">${magnifier}</button></div>
- <button id="pd-saved" aria-label="Избранное">${heart}</button><button data-open-cart aria-label="Корзина">${bag}<sup id="cart-count">0</sup></button></header>`;
  const image=`<img src="${e(photo)}" alt="${real?name:'Условная иллюстрация оборудования'}">`;
  const content=`<main id="main" class="pd" data-model="${id}"><div class="pd-wrap">${crumbs}
  <div class="pd-title"><h1>${name}</h1><button id="pd-like" aria-pressed="false">${heart}<span>В избранное</span></button></div>
@@ -29,7 +31,7 @@ export function detail(html,p){
  <div class="pd-stripe"><div class="pd-wrap"><h2>Сравнить модели</h2><div>${image}<b>${name}</b></div><button id="pd-compare">＋ Добавить модель</button></div></div>
  <div class="pd-wrap"><section id="pd-result" hidden></section><section id="specifications"><div><h2>О модели</h2><p>${e(p.description)}</p><p>Уточним наличие, состав комплекта, доставку и стоимость установки до оплаты.</p>${/блок/i.test(type)?'<p>Это отдельный блок. Для работы требуется совместимое оборудование.</p>':''}<a href="/contacts/">Связаться с нами ↗</a></div>${specificationTable(p)}</section></div>
  <dialog id="pd-view">${close}${image}</dialog>
- <dialog id="pd-picker">${close}<h2></h2><input type="search" aria-label="Поиск в списке" placeholder="Введите бренд или модель"><div class="pd-options"></div></dialog>
+${picker}
  <dialog id="pd-contact">${close}<h2>Задать вопрос</h2><p>${name}</p><a href="tel:+375291933373">+375 (29) 193-33-73</a><a href="mailto:info@icebel.by?subject=${encodeURIComponent(p.brand+' '+p.model)}">Написать на почту</a><a href="https://minsk-air-studio.kukresh.chatgpt.site/contacts#selection">Оставить заявку ↗</a></dialog></main>`;
  if(!html.includes('<main id="main">')||!html.includes('</header>'))throw Error('Missing product template');
  return html.replace('</head>','<link rel="stylesheet" href="/detail.css"><script type="module" src="/detail.js"></script></head>')
