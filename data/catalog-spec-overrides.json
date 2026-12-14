@@ -1,0 +1,60 @@
+[
+  {
+    "id": "ac-762cc4d31261",
+    "brand": "Shuft",
+    "model": "SFTO-07HN1_V3",
+    "specs": {
+      "areaM2": 22,
+      "coolingKw": 2.2,
+      "heatingKw": 2.26,
+      "noiseDb": 20,
+      "inverter": false,
+      "wifi": "Опция"
+    },
+    "checkedAt": "2026-12-14",
+    "source": "https://www.rusklimat.ru/product/split-sistema-shuft-berg-sfto-07hn1-v3-komplekt"
+  },
+  {
+    "id": "ac-1181e904ba5a",
+    "brand": "Shuft",
+    "model": "SFTO-09HN1_V3",
+    "specs": {
+      "areaM2": 26,
+      "coolingKw": 2.75,
+      "heatingKw": 2.81,
+      "noiseDb": 20,
+      "inverter": false,
+      "wifi": "Опция"
+    },
+    "checkedAt": "2026-12-14",
+    "source": "https://www.rusklimat.ru/vladimir/product/split-sistema-shuft-berg-sfto-09hn1-v3-komplekt"
+  },
+  {
+    "id": "ac-01b3f346301b",
+    "brand": "Shuft",
+    "model": "SFTO-12HN1_V3",
+    "specs": {
+      "areaM2": 35,
+      "coolingKw": 3.6,
+      "heatingKw": 3.66,
+      "noiseDb": 22,
+      "inverter": false
+    },
+    "checkedAt": "2026-12-14",
+    "source": "https://www.rusklimat.ru/product/split-sistema-shuft-berg-sfto-12hn1-v3-komplekt"
+  },
+  {
+    "id": "ac-244c3dc9e2d7",
+    "brand": "Shuft",
+    "model": "SFTO-36HN1_V3",
+    "specs": {
+      "areaM2": 95,
+      "coolingKw": 10.49,
+      "heatingKw": 10.2,
+      "noiseDb": 28,
+      "inverter": false
+    },
+    "checkedAt": "2026-12-14",
+    "source": "https://www.rusklimat.ru/irkutsk/product/split-sistema-shuft-berg-sfto-36hn1-v3-komplekt"
+  }
+]

@@ -1,7 +1,19 @@
 import './apply-ballu-specifications.mjs';
 import {productCard as renderCard} from '../public/product-card.js';
 import {readFileSync,writeFileSync,mkdirSync,rmSync} from 'node:fs';
-const {products,priceDate}=JSON.parse(readFileSync('public/store-products.json','utf8'));
+const cataloguePath='public/store-products.json';
+const catalogue=JSON.parse(readFileSync(cataloguePath,'utf8'));
+const {products,priceDate}=catalogue;
+const specsOverrides=JSON.parse(readFileSync('data/catalog-spec-overrides.json','utf8'));
+const specsById=new Map(specsOverrides.map(item=>[item.id,item]));
+let updatedSpecs=0;
+for(const p of products){
+ const item=specsById.get(p.id);
+ if(!item||item.brand!==p.brand||item.model!==p.model)continue;
+ p.specs={...(p.specs||{}),...item.specs};p.specsCheckedAt=item.checkedAt;updatedSpecs++;
+}
+if(updatedSpecs)writeFileSync(cataloguePath,JSON.stringify(catalogue,null,2)+'\n');
+console.log(`Applied exact catalog specifications to ${updatedSpecs} products.`);
 const origin='https://minsk-air-studio.kukresh.chatgpt.site';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('ru-BY',{maximumFractionDigits:2}).format(n)+' BYN';
