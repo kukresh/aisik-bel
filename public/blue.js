@@ -1,0 +1,41 @@
+const $=s=>document.querySelector(s), q=$('#sky-q'), field=$('#search');
+function find(){
+ $('#reset-filters').click();
+ field.value=q.value.trim();
+ field.dispatchEvent(new Event('input',{bubbles:true}));
+ $('#catalog').scrollIntoView();
+}
+$('#sky-find').onclick=find;
+q.onkeydown=e=>{if(e.key==='Enter')find()};
+field.addEventListener('input',()=>q.value=field.value);
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-room-area],[data-clear-area],#reset-filters');
+ if(!button)return;
+ if(!button.hasAttribute('data-clear-area'))q.value='';
+ document.querySelectorAll('.sky-area button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.roomArea===button.dataset.roomArea)));
+});
+const key='aisik-favorites-v1', fav=$('#sky-fav'), picks=$('#sky-picks'), cards=[...picks.querySelectorAll('[data-like]')];
+let saved=new Set(), only=false;
+try{saved=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+function refresh(){
+ let visible=0;
+ for(const btn of cards){
+   const liked=saved.has(btn.dataset.like);
+   btn.setAttribute('aria-pressed',String(liked));
+   btn.closest('article').hidden=only&&!liked;
+   if(liked)visible++;
+ }
+ fav.setAttribute('aria-pressed',String(only));
+ fav.classList.toggle('has-items',visible>0);
+ picks.querySelector('h2').textContent=only?'Избранное':'Популярные модели';
+ $('#sky-empty').hidden=!only||visible>0;
+ $('#sky-back').hidden=!only;
+}
+for(const btn of cards)btn.onclick=()=>{
+ const id=btn.dataset.like;
+ if(saved.has(id))saved.delete(id);else saved.add(id);
+ try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{}
+ refresh();
+};
+fav.onclick=$('#sky-back').onclick=()=>{only=!only;refresh();picks.scrollIntoView()};
+refresh();

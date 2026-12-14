@@ -1,3 +1,4 @@
+import {blueHome} from "./blue-home.mjs";
 import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync,cpSync,existsSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {stripTypeScriptTypes} from 'node:module';
@@ -22,7 +23,7 @@ for(const path of urls){
  else if(/^\/brands\/.+/.test(path)){const m=path.match(/^\/brands\/([^/]+)(?:\/page\/(\d+))?$/);html=brandPage(template,decodeURIComponent(m[1]),Number(m[2]||1));}
  else{const file='site-content/'+(path==='/'?'':path.replace(/^\/|\/$/g,'')+'/')+'index.html';if(existsSync(file))html=readFileSync(file,'utf8');}
  if(!html)throw Error('Missing page '+path);
- if(path==='/'){html=html.replace(/<section class="hero wrap">[\s\S]*?<\/section>/,'<section class="wrap" style="padding-top:20px;padding-bottom:24px"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Кондиционеры в Минске — продажа и монтаж</h1><img src="/hero-banner.png" width="1774" height="887" alt="Кондиционеры в Минске. Продажа, монтаж, гарантия и сервис. Характеристики зависят от модели." fetchpriority="high" decoding="async" style="display:block;width:100%;height:auto;border-radius:18px"><div class="hero-actions" style="justify-content:center;margin:18px 0 0"><a class="btn" href="#catalog">Выбрать и заказать</a><button class="btn outline" data-lead="Расчёт с монтажом — рекламный баннер">Рассчитать с монтажом</button></div><p class="small" style="text-align:center;margin-top:8px">Характеристики зависят от модели. Условия доставки и гарантии уточняются при заказе.</p></section>');if(!html.includes('src="/hero-banner.png"'))throw Error('Approved banner missing');}
+ if(path==="/")html=blueHome(html,photoCatalog);
  html=html.replace(/<nav class="mobile-conversion"[\s\S]*?<\/nav>/g,'');
  if(!html.includes('class="sticky-contact"'))html=html.replace('</body>',"<nav class=\"sticky-contact\" aria-label=\"Быстрая связь\"><div class=\"wrap sticky-contact-inner\"><div class=\"sticky-contact-info\"><a href=\"tel:+375291933373\" class=\"sticky-contact-number\">+375 (29) 193-33-73</a><span>Ежедневно 9:00–19:00</span></div><a class=\"btn sticky-call\" href=\"tel:+375291933373\" aria-label=\"Позвонить в Айсик Бел\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" width=\"19\" height=\"19\"><path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 6.1 6.1l1.3-1.3a2 2 0 0 1 2-.6l3 .7a2 2 0 0 1 1.7 2z\"/></svg>Позвонить</a></div></nav>"+'</body>');
  if(path==='/'||/^\/catalog(?:\/page\/\d+)?$/.test(path)){const pool=path==='/'?photoCatalog.filter(p=>p.productType==='Настенные'):photoCatalog;const page=Number(path.match(/\/page\/(\d+)/)?.[1]||1);html=html.replace(/(<div class="products" id="products">)[\s\S]*?(<\/div><div class="empty")/,(_,a,b)=>a+pool.slice((page-1)*24,page*24).map(productCard).join('')+b);}
@@ -32,7 +33,7 @@ for(const path of urls){
  html=html.replace('type="module" src="/store.js"','type="module" src="/store.js"');
  const dir=out+(path==='/'?'':path);mkdirSync(dir,{recursive:true});writeFileSync(dir+'/index.html',rewrite(html));
 }
-for(const name of ['cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg','split-system-illustration.svg'])copyFileSync('public/'+name,out+'/'+name);
+for(const name of ['blue.js','blue.css','sky.webp','cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg','split-system-illustration.svg'])copyFileSync('public/'+name,out+'/'+name);
 if(existsSync('public/model-photos'))cpSync('public/model-photos',out+'/model-photos',{recursive:true});
 if(existsSync('public/photo-sync-report.json'))copyFileSync('public/photo-sync-report.json',out+'/photo-sync-report.json');
 let js=readFileSync('public/store.js','utf8');
