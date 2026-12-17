@@ -26,13 +26,13 @@ export function detail(html,p){
  <aside class="pd-order"><h2>Ваш заказ</h2><strong>${formatMoney(p.price)}</strong><p>Цена оборудования</p>
  <small>${e(stockLabels[p.availability]||'Наличие уточняется')} · ${e(p.priceDate.split('-').reverse().join('.'))}</small>
  ${order&&!/UniPort/i.test(p.model)?`<fieldset><legend class="pd-sr">Монтаж</legend><label><input type="radio" name="mount" value="no" checked>Без монтажа</label><label><input type="radio" name="mount" value="yes"><span>С монтажом<small>Стоимость по расчёту</small></span></label></fieldset>`:''}
- ${order?`<button class="pd-primary" data-add="${id}">В корзину</button>`:`<a class="pd-primary" href="https://minsk-air-studio.kukresh.chatgpt.site/contacts#selection">Уточнить цену и наличие</a>`}
+ ${order?`<button class="pd-primary" data-add="${id}">В корзину</button>`:`<a class="pd-primary" href="https://minsk-air-studio.kukresh.chatgpt.site/contacts#selection?model=${encodeURIComponent(p.brand+' '+p.model)}">Уточнить цену и наличие</a>`}
  <button id="pd-ask">Задать вопрос</button></aside></div></div>
  <div class="pd-stripe"><div class="pd-wrap"><h2>Сравнить модели</h2><div>${image}<b>${name}</b></div><button id="pd-compare">＋ Добавить модель</button></div></div>
  <div class="pd-wrap"><section id="pd-result" hidden></section><section id="specifications"><div><h2>О модели</h2><p>${e(p.description)}</p><p>Уточним наличие, состав комплекта, доставку и стоимость установки до оплаты.</p>${/блок/i.test(type)?'<p>Это отдельный блок. Для работы требуется совместимое оборудование.</p>':''}<a href="/contacts/">Связаться с нами ↗</a></div>${specificationTable(p)}</section></div>
  <dialog id="pd-view">${close}${image}</dialog>
 ${picker}
- <dialog id="pd-contact">${close}<h2>Задать вопрос</h2><p>${name}</p><a href="tel:+375291933373">+375 (29) 193-33-73</a><a href="mailto:info@icebel.by?subject=${encodeURIComponent(p.brand+' '+p.model)}">Написать на почту</a><a href="https://minsk-air-studio.kukresh.chatgpt.site/contacts#selection">Оставить заявку ↗</a></dialog></main>`;
+ <dialog id="pd-contact">${close}<h2>Задать вопрос</h2><p>${name}</p><a href="tel:+375291933373">+375 (29) 193-33-73</a><a href="mailto:info@icebel.by?subject=${encodeURIComponent(p.brand+' '+p.model)}">Написать на почту</a><a href="https://minsk-air-studio.kukresh.chatgpt.site/contacts#selection?model=${encodeURIComponent(p.brand+' '+p.model)}">Заказать звонок</a></dialog></main>`;
  if(!html.includes('<main id="main">')||!html.includes('</header>'))throw Error('Missing product template');
  return html.replace('</head>','<link rel="stylesheet" href="/detail.css"><script type="module" src="/detail.js"></script></head>')
  .replace(/<div class="topbar">[\s\S]*?<\/header>/,()=>head)

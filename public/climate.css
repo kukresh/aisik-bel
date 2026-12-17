@@ -94,3 +94,5 @@ body{background:var(--cl-paper);color:var(--ink)}
  .sky-head .sky-menu{width:44px;min-width:44px}
  .sky-menu summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
+
+.sticky-callback{display:none}@media(max-width:760px){.sticky-contact .sticky-callback{display:flex;justify-content:center;align-items:center;min-height:44px;font-size:.9rem;font-weight:700;color:#16377e}.sticky-contact-inner{padding-bottom:0}body{padding-bottom:120px}}
