@@ -87,9 +87,15 @@ function updateControls(){
  if(D('shop-full'))D('shop-full').href=pageURL(1);
  const undo=$('[data-shop-undo]');if(undo)undo.disabled=!ids.length&&!favoritesOnly;
 }
-export function drawShop({shown,pool,currentPage,pages,start,pageSize}){
+export function drawShop({shown,pool,currentPage,pages,start,pageSize,budgetAlternative,max}){
  if(!root)return;
  D('empty-products').hidden=shown.length>0;
+ const next=D('shop-quote-next'), alternative=D('shop-budget-alternative');
+ next.hidden=!quote||!shown.length;
+ if(quote)D('shop-quote-context').textContent=[quote.area+' м²',quote.sun?'солнечная сторона':'несолнечная сторона',quote.budget>0?'бюджет на технику '+formatMoney(quote.budget):''].filter(Boolean).join(' · ');
+ alternative.hidden=!budgetAlternative;
+ alternative.innerHTML=budgetAlternative?`<h4>Ближайшая модель по вашим параметрам</h4><p><a href="${e(productUrl(budgetAlternative))}">${e(modelName(budgetAlternative))}</a> · <strong>${formatMoney(budgetAlternative.price)}</strong> за оборудование. Это на <strong>${formatMoney(Math.round((budgetAlternative.price-max)*100)/100)}</strong> выше бюджета. Наличие по прайсу.</p><button type="button" class="shop-button" data-shop-raise-budget="${budgetAlternative.price}">Показать варианты до ${formatMoney(budgetAlternative.price)}</button>`:'';
+
  D('catalog-status').textContent=shown.length?(isShopHome?'Показано '+Math.min(pageSize,shown.length)+' из '+shown.length:'Модели '+(start+1)+'–'+Math.min(start+pageSize,shown.length)+' из '+shown.length):'Найдено моделей: 0';
  if(D('shop-total'))D('shop-total').textContent=String(D('equipment-type').value?pool.filter(p=>p.productType===D('equipment-type').value).length:pool.length);
  const link=(i,label)=>`<a href="${e(pageURL(i))}" class="shop-button" data-catalog-page="${i}">${label}</a>`;
@@ -225,6 +231,12 @@ export function connectShop(next){
    if(D(k).value===v){set(k,presetBefore?.id===k?presetBefore.value:'');presetBefore=null;}
    else {presetBefore={id:k,value:D(k).value};set(k,v);}
    api.render();
+  }
+
+  if(b.dataset.shopRaiseBudget){
+   const max=Number(b.dataset.shopRaiseBudget);if(!Number.isFinite(max)||max<=0)return;
+   set('max-price',max);if(quote)quote={...quote,budget:max};api.render();
+   D('catalog-status').setAttribute('tabindex','-1');D('catalog-status').focus({preventScroll:true});return;
   }
   if(b.dataset.shopAnalog){
    const p=api.products().find(x=>x.id===b.dataset.shopAnalog);if(!p)return;

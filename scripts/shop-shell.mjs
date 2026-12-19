@@ -36,9 +36,9 @@ export function shopShell(html, products, path){
  ${select('availability','Наличие',[['in_stock','В наличии по прайсу'],['on_order','Под заказ'],['unknown','Уточнить наличие'],['out_of_stock','Нет в наличии']],'Любое')}
  ${select('brand','Бренд',pair(products.map(p=>p.brand)))}${typeSelect}${select('category','Ценовой сегмент',pair(products.map(p=>p.category)),'Любой')}
  <button type="button" class="shop-button" id="reset-filters">Сбросить всё</button><button type="button" class="shop-button shop-primary" id="shop-filter-done">Показать модели</button></aside>
- <div class="shop-result"><p id="catalog-status" role="status">${initial.length} моделей в подборке</p>
+ <div class="shop-result"><aside class="shop-quote-next" id="shop-quote-next" hidden><div><strong>Нужна цена с установкой?</strong><p id="shop-quote-context"></p></div><button type="button" class="shop-button shop-primary" data-lead="Смета оборудования и монтажа">Получить смету с монтажом</button></aside><p id="catalog-status" role="status">${initial.length} моделей в подборке</p>
  <div class="shop-products" id="products">${chunk.map(p=>shopCard(p)).join('')}</div>
- <div class="shop-empty" id="empty-products" hidden><h3>Нет моделей с такими параметрами</h3><p>Уберите последнее ограничение или попросите нас подобрать вариант.</p><div><button type="button" class="shop-button" data-shop-undo>Сбросить последний фильтр</button><button type="button" class="shop-button shop-primary" data-lead="Подбор кондиционера по фильтрам">Запросить подбор</button></div></div>
+ <div class="shop-empty" id="empty-products" hidden><h3>Нет моделей с такими параметрами</h3><p>Уберите последнее ограничение или попросите нас подобрать вариант.</p><aside id="shop-budget-alternative" hidden></aside><div><button type="button" class="shop-button" data-shop-undo>Сбросить последний фильтр</button><button type="button" class="shop-button shop-primary" data-lead="Подбор кондиционера по фильтрам">Запросить подбор</button></div></div>
  <nav class="shop-pagination" id="catalog-pagination" aria-label="Страницы каталога"></nav>
  ${home?'<a class="shop-button shop-full" id="shop-full" href="/catalog/">Смотреть весь каталог →</a>':''}
  </div></div></section>`;

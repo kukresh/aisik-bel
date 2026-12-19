@@ -47,7 +47,22 @@ function add(id) {
   if(mount)cart.find(x=>x.id===id).installation=mount.value==='yes';
   persist();toast('Добавлено в корзину');
 }
+function updateOrderRecap() {
+  const form=$('#checkout-form')||$('#cart-dialog .cart-checkout');
+  if(!form)return;
+  let box=$('.order-recap',form);
+  if(!box){box=document.createElement('aside');box.className='order-recap';box.setAttribute('aria-label','Состав запроса на заказ');form.prepend(box);}
+  box.hidden=!cart.length;
+  if(!cart.length){box.replaceChildren();return;}
+  const lines=cart.map(item=>{
+    const p=products.find(p=>p.id===item.id);
+    if(!p)return '';
+    return `<li><div><strong>${esc(p.brand)} ${esc(p.model)}</strong><span>${item.quantity} шт. · ${item.installation?'Нужен расчёт монтажа':'Без запроса на монтаж'}</span></div><b>${money(Math.round(p.price*100)*item.quantity/100)}</b></li>`;
+  }).join('');
+  box.innerHTML=`<h3>Состав запроса</h3><ul>${lines}</ul><div class="order-recap-total"><span>Итого за оборудование</span><strong>${money(totalCents(cart,products)/100)}</strong></div><p>Монтаж и доставка не входят в эту сумму. Менеджер подтвердит наличие и итоговую стоимость.</p>`;
+}
 function renderCart() {
+  updateOrderRecap();
   refreshShopCart(cart);
   $('#cart-count').textContent=cart.reduce((n,item)=>n+item.quantity,0);
   $('#cart-total').textContent=money(totalCents(cart,products)/100);
@@ -63,7 +78,11 @@ function renderProducts() {
   const equipment=$('#equipment-type').value, availability=$('#availability').value;
   const pool=catalogPool();
   const climate=readClimateFilters();
-  const shown=pool.filter(p=>(!isShopFavorites()||includedFavorite(p))&&shopBudgetFits(p)&&passesClimateFilters(p,climate)&&(!selectedRoomArea||(Number(p.specs?.areaM2)>=selectedRoomArea&&Number(p.specs?.areaM2)<=selectedRoomArea*1.5))&&(!brand||p.brand===brand)&&(!category||p.category===category)&&(!equipment||p.productType===equipment)&&(!availability||p.availability===availability)&&(raw===''||p.price!==null&&p.price<=max)&&search.split(/\s+/).every(term=>`${p.brand} ${p.model} ${p.series} ${p.productType}`.toLocaleLowerCase('ru').includes(term)));
+  const matches=(p,ignoreCeiling=false)=>(!isShopFavorites()||includedFavorite(p))&&shopBudgetFits(p)&&passesClimateFilters(p,climate)&&(!selectedRoomArea||(Number(p.specs?.areaM2)>=selectedRoomArea&&Number(p.specs?.areaM2)<=selectedRoomArea*1.5))&&(!brand||p.brand===brand)&&(!category||p.category===category)&&(!equipment||p.productType===equipment)&&(!availability||p.availability===availability)&&(ignoreCeiling||raw===''||p.price!==null&&p.price<=max)&&search.split(/\s+/).every(term=>`${p.brand} ${p.model} ${p.series} ${p.productType}`.toLocaleLowerCase('ru').includes(term));
+  const shown=pool.filter(p=>matches(p));
+  const budgetAlternative=shopActive&&shown.length===0&&raw!==''?pool.filter(p=>p.availability==='in_stock'&&Number.isFinite(p.price)&&p.price>max&&matches(p,true))
+    .sort((a,b)=>a.price-b.price)[0]:undefined;
+
   const areaLabel=$('#area-selection');if(areaLabel){areaLabel.hidden=!selectedRoomArea;areaLabel.innerHTML=selectedRoomArea?`<span>Подбор для ${selectedRoomArea} м² · ориентир по площади</span><button type="button" class="btn outline" data-clear-area>Сбросить</button>`:'';}
   const sort=$('#sort').value;
   if(sort==='popular')shown.sort(rankRecommended);
@@ -73,7 +92,7 @@ function renderProducts() {
   const pages=Math.max(1,Math.ceil(shown.length/pageSize));currentPage=Math.max(1,Math.min(currentPage,pages));
   const start=(currentPage-1)*pageSize;
   $('#products').innerHTML=shown.slice(start,start+pageSize).map(shopActive?p=>shopCardHtml(p,cart):document.querySelector('#sky-picks')?p=>homeCard(p,true):productCard).join('');
-  if(shopActive){drawShop({shown,pool,currentPage,pages,start,pageSize});return;}
+  if(shopActive){drawShop({shown,pool,currentPage,pages,start,pageSize,budgetAlternative,max});return;}
   $('#empty-products').hidden=shown.length>0;
   $('#catalog-status').textContent=shown.length?`Модели ${start+1}–${Math.min(start+pageSize,shown.length)} из ${shown.length}. Всего в каталоге: ${pool.length}`:`Найдено моделей: 0 из ${pool.length}`;
   const activeBrand=document.querySelector('meta[name="catalog-brand"]')?.content;
@@ -148,6 +167,7 @@ document.addEventListener('change',event=>{
  if(!item)return;
  if(input.checked)item.installation=true;else delete item.installation;
  persist(false);
+ updateOrderRecap();
 });
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}}));
 document.querySelectorAll('[data-lead-form]').forEach(form=>form.addEventListener('submit',event=>{event.preventDefault();submitForm(form);}));

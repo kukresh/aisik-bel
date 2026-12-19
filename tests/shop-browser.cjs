@@ -29,6 +29,17 @@ const assert=require('node:assert/strict');
   }
   console.log('Responsive',width);
  }
+ await open();await p.locator('#shop-budget').fill('650');
+ assert.equal(await p.locator('#shop-calculate').innerText().then(x=>x.includes('Показать подходящие модели')),true);
+ await p.locator('#shop-calculate').click();
+ await expectOptions(true);
+ const alternative=p.locator('#shop-budget-alternative'), area=await p.locator('#cl-filter-area').inputValue();
+ assert(await alternative.isVisible());assert((await alternative.innerText()).includes('выше бюджета'));
+ const ceiling=await alternative.locator('[data-shop-raise-budget]').getAttribute('data-shop-raise-budget');
+ await alternative.locator('[data-shop-raise-budget]').click();await expectOptions(false);
+ assert.equal(await p.locator('#cl-filter-area').inputValue(),area);
+ assert.equal(await p.locator('#max-price').inputValue(),ceiling);
+ assert(await p.getByRole('button',{name:'Получить смету с монтажом'}).isVisible());
  await open();await p.locator('#shop-budget').fill('850');
  await p.locator('#shop-calculate').click();
  assert(await p.locator('#shop-active').innerText().then(t=>t.includes('850')));
@@ -68,6 +79,7 @@ const assert=require('node:assert/strict');
  assert.equal(await order.locator('[data-open-cart]').innerText(),'В корзине ✓');
  await order.locator('[data-open-cart]').click();
  await p.locator('[data-cart-mount]').check();
+ assert((await p.locator('#cart-dialog .order-recap').innerText()).includes('Нужен расчёт монтажа'));
  await p.locator('#cart-dialog [data-close]').first().click();
  await p.reload();await p.waitForFunction(()=>document.querySelector('#cart-count')?.textContent==='1');
  await p.locator('.shop-head-actions [data-open-cart]').click();

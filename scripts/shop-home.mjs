@@ -33,7 +33,7 @@ export function shopHome(html, products) {
       <label><input type="radio" name="shop-sunny" value="1"><span>Да</span></label><label><input type="radio" name="shop-sunny" value="0" checked><span>Нет</span></label>
      </div></fieldset>
      <label class="shop-home-budget">3. Бюджет на технику, BYN<input type="number" min="1" step="1" inputmode="numeric" id="shop-budget" placeholder="Без ограничения"></label>
-     <div class="shop-home-actions"><button type="button" class="shop-home-primary" id="shop-calculate">Подобрать и рассчитать с монтажом <span aria-hidden="true">→</span></button><a href="/catalog/">Весь каталог</a></div>
+     <div class="shop-home-actions"><button type="button" class="shop-home-primary" id="shop-calculate">Показать подходящие модели <span aria-hidden="true">→</span></button><a href="/catalog/">Весь каталог</a></div>
     </div>
     <div class="shop-home-packages" aria-label="Пакеты оборудования и монтажа">${blocks.join('')}</div>
    </div>
