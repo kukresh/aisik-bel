@@ -1,3 +1,4 @@
+import {connectShop,initialShopFilters,shopActive,isShopHome,shopBudgetFits,isShopFavorites,includedFavorite,rankRecommended,shopCardHtml,drawShop,shopLeadContext,refreshShopCart} from './shop-ui.js';
 import {specificationTable} from './product-specs.js';
 import {normalizeCart, changeQuantity, totalCents, MAX_QUANTITY} from './cart.js';
 import {homeCard,productCard, productImage, stockLabels, canOrder, formatMoney} from './product-card.js';
@@ -6,10 +7,10 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 const money = formatMoney;
 let products = [], cart = [], toastTimer;
 let currentPage=Number(location.pathname.match(/\/(?:catalog|brands\/[^/]+)\/page\/(\d+)/)?.[1]||1);
-const pageSize=24;
+const pageSize=isShopHome?6:24;
 let selectedRoomArea=0;
 const homeWallOnly=document.querySelector('meta[name="catalog-scope"]')?.content==='home-wall-splits';
-const catalogPool=()=>homeWallOnly?products.filter(p=>p.productType==='Настенные'):products;
+const catalogPool=()=>homeWallOnly&&!isShopFavorites()?products.filter(p=>p.productType==='Настенные'):products;
 const climateFilterIds=['#cl-filter-area','#cl-filter-drive','#cl-filter-wifi','#cl-filter-noise'];
 function readClimateFilters() {
   return climateFilterIds.map(id=>$(id)?.value||'');
@@ -47,6 +48,7 @@ function add(id) {
   persist();toast('Добавлено в корзину');
 }
 function renderCart() {
+  refreshShopCart(cart);
   $('#cart-count').textContent=cart.reduce((n,item)=>n+item.quantity,0);
   $('#cart-total').textContent=money(totalCents(cart,products)/100);
   $('#cart-summary').hidden=!cart.length;
@@ -61,15 +63,17 @@ function renderProducts() {
   const equipment=$('#equipment-type').value, availability=$('#availability').value;
   const pool=catalogPool();
   const climate=readClimateFilters();
-  const shown=pool.filter(p=>passesClimateFilters(p,climate)&&(!selectedRoomArea||(Number(p.specs?.areaM2)>=selectedRoomArea&&Number(p.specs?.areaM2)<=selectedRoomArea*1.5))&&(!brand||p.brand===brand)&&(!category||p.category===category)&&(!equipment||p.productType===equipment)&&(!availability||p.availability===availability)&&(raw===''||p.price!==null&&p.price<=max)&&`${p.brand} ${p.model} ${p.series} ${p.productType}`.toLocaleLowerCase('ru').includes(search));
+  const shown=pool.filter(p=>(!isShopFavorites()||includedFavorite(p))&&shopBudgetFits(p)&&passesClimateFilters(p,climate)&&(!selectedRoomArea||(Number(p.specs?.areaM2)>=selectedRoomArea&&Number(p.specs?.areaM2)<=selectedRoomArea*1.5))&&(!brand||p.brand===brand)&&(!category||p.category===category)&&(!equipment||p.productType===equipment)&&(!availability||p.availability===availability)&&(raw===''||p.price!==null&&p.price<=max)&&search.split(/\s+/).every(term=>`${p.brand} ${p.model} ${p.series} ${p.productType}`.toLocaleLowerCase('ru').includes(term)));
   const areaLabel=$('#area-selection');if(areaLabel){areaLabel.hidden=!selectedRoomArea;areaLabel.innerHTML=selectedRoomArea?`<span>Подбор для ${selectedRoomArea} м² · ориентир по площади</span><button type="button" class="btn outline" data-clear-area>Сбросить</button>`:'';}
   const sort=$('#sort').value;
+  if(sort==='popular')shown.sort(rankRecommended);
   if(sort==='asc')shown.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));
   if(sort==='desc')shown.sort((a,b)=>(b.price??-Infinity)-(a.price??-Infinity));
   if(sort==='brand')shown.sort((a,b)=>(a.brand+' '+a.model).localeCompare(b.brand+' '+b.model,'ru'));
   const pages=Math.max(1,Math.ceil(shown.length/pageSize));currentPage=Math.max(1,Math.min(currentPage,pages));
   const start=(currentPage-1)*pageSize;
-  $('#products').innerHTML=shown.slice(start,start+pageSize).map(document.querySelector('#sky-picks')?p=>homeCard(p,true):productCard).join('');
+  $('#products').innerHTML=shown.slice(start,start+pageSize).map(shopActive?p=>shopCardHtml(p,cart):document.querySelector('#sky-picks')?p=>homeCard(p,true):productCard).join('');
+  if(shopActive){drawShop({shown,pool,currentPage,pages,start,pageSize});return;}
   $('#empty-products').hidden=shown.length>0;
   $('#catalog-status').textContent=shown.length?`Модели ${start+1}–${Math.min(start+pageSize,shown.length)} из ${shown.length}. Всего в каталоге: ${pool.length}`:`Найдено моделей: 0 из ${pool.length}`;
   const activeBrand=document.querySelector('meta[name="catalog-brand"]')?.content;
@@ -123,19 +127,19 @@ document.addEventListener('click',event=>{
   if(target.hasAttribute('data-catalog-page')){event.preventDefault();currentPage=Number(target.dataset.catalogPage);renderProducts();$('#catalog').scrollIntoView({block:'start'});}
   if(target.hasAttribute('data-room-area')){for(const id of climateFilterIds){const field=$(id);if(field)field.value='';}selectedRoomArea=Number(target.dataset.roomArea);currentPage=1;for(const id of ['#search','#brand','#category','#max-price','#availability'])$(id).value='';renderProducts();$('#catalog').scrollIntoView({block:'start'});}
   if(target.hasAttribute('data-clear-area')){selectedRoomArea=0;currentPage=1;renderProducts();}
-  if(target.hasAttribute('data-add'))add(target.dataset.add);
+  if(target.hasAttribute('data-add')){add(target.dataset.add);return;}
   if(target.hasAttribute('data-quick'))quick(target.dataset.quick);
   if(target.hasAttribute('data-open-cart')){renderCart();openDialog('#cart-dialog');}
   if(target.hasAttribute('data-close'))target.closest('dialog')?.close();
   if(target.hasAttribute('data-remove')){cart=changeQuantity(cart,target.dataset.remove,0,products);persist();}
   if(target.hasAttribute('data-qty')){const item=cart.find(item=>item.id===target.dataset.qty);if(item){cart=changeQuantity(cart,item.id,item.quantity+Number(target.dataset.delta),products);persist();}}
   if(target.hasAttribute('data-lead')){
-    $('#quick-dialog').close();$('#lead-dialog input[name="context"]').value=target.dataset.lead;
+    $('#quick-dialog').close();$('#lead-dialog input[name="context"]').value=shopActive?shopLeadContext(target):target.dataset.lead;
     openDialog('#lead-dialog');
   }
   if(target.id==='menu-toggle'){const expanded=target.getAttribute('aria-expanded')==='true';target.setAttribute('aria-expanded',String(!expanded));$('#nav').classList.toggle('is-open',!expanded);}
   if(target.closest('#nav')&&target.tagName==='A'){$('#nav').classList.remove('is-open');$('#menu-toggle').setAttribute('aria-expanded','false');}
-  if(target.id==='reset-filters'){selectedRoomArea=0;for(const id of ['#search','#brand','#category','#max-price','#equipment-type','#availability',...climateFilterIds]){const field=$(id);if(field)field.value='';}$('#sort').value='default';currentPage=1;renderProducts();}
+  if(!shopActive&&target.id==='reset-filters'){selectedRoomArea=0;for(const id of ['#search','#brand','#category','#max-price','#equipment-type','#availability',...climateFilterIds]){const field=$(id);if(field)field.value='';}$('#sort').value='default';currentPage=1;renderProducts();}
 });
 document.addEventListener('change',event=>{
  const input=event.target;
@@ -148,10 +152,12 @@ document.addEventListener('change',event=>{
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}}));
 document.querySelectorAll('[data-lead-form]').forEach(form=>form.addEventListener('submit',event=>{event.preventDefault();submitForm(form);}));
 $('#checkout-form').addEventListener('submit',event=>{event.preventDefault();submitForm(event.currentTarget,true);});
-for(const id of ['#search','#brand','#category','#max-price','#sort','#equipment-type','#availability',...climateFilterIds])$(id)?.addEventListener('input',()=>{currentPage=1;renderProducts();});
+if(!shopActive)for(const id of ['#search','#brand','#category','#max-price','#sort','#equipment-type','#availability',...climateFilterIds])$(id)?.addEventListener('input',()=>{currentPage=1;renderProducts();});
+connectShop({products:()=>products,render:()=>{currentPage=1;renderProducts();},toast});
 try {
   const response=await fetch('/store-products.json');if(!response.ok)throw Error();
   products=(await response.json()).products;
+  initialShopFilters(products);
   try{cart=normalizeCart(JSON.parse(localStorage.getItem('aisik-cart-v1')||'[]'),products);}catch{cart=[];}
   const initialBrand=document.querySelector('meta[name="catalog-brand"]')?.content;if(initialBrand&&$('#brand'))$('#brand').value=initialBrand;
   const hash=location.hash.slice(1),hashIndex=catalogPool().findIndex(p=>p.id===hash);if(hashIndex>=0)currentPage=Math.floor(hashIndex/pageSize)+1;

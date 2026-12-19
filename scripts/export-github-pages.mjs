@@ -1,11 +1,13 @@
 import {applyInstallationCopy} from '../lib/installation-copy.mjs';
 import {brandShowcase} from './brand-showcase.mjs';
 import {detail} from './detail.mjs';
+import {shopHome} from './shop-home.mjs';
+import {shopShell} from './shop-shell.mjs';
 import {blueHome} from "./blue-home.mjs";
 import {readFileSync,writeFileSync,mkdirSync,rmSync,copyFileSync,cpSync,existsSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {stripTypeScriptTypes} from 'node:module';
-const base='/aisik-bel', live='https://minsk-air-studio.kukresh.chatgpt.site';
+const base=process.env.PAGES_BASE??'/aisik-bel', live='https://minsk-air-studio.kukresh.chatgpt.site';
 await import('./apply-pinned-product-photos.mjs');
 let source=stripTypeScriptTypes(readFileSync('lib/seo-pages.ts','utf8')).replace("from '../public/store-products.json'","from '../public/store-products.json' with { type: 'json' }");
 writeFileSync('lib/.pages-seo.mjs',source);
@@ -36,14 +38,16 @@ for(const path of urls){
    html=brandShowcase(html,path,photoCatalog);
    if(!html.includes('id="br-media"')||!html.includes('id="cart-dialog"'))throw Error('Missing brand layout '+path);
  }
- if(path==="/")html=blueHome(html,photoCatalog);
+ const modern=path==='/'||/^\/catalog(?:\/page\/\d+)?$/.test(path);
+ if(path==='/')html=shopHome(blueHome(html,photoCatalog),photoCatalog);
+ if(modern)html=shopShell(html,photoCatalog,path);
  html=html.replace('</head>','<link rel="stylesheet" href="/climate.css"></head>');
  const climateFilters=`<div class="cl-filters" aria-label="Характеристики кондиционеров">
  <label class="field">Площадь от, м²<input type="number" id="cl-filter-area" min="5" max="150" placeholder="Любая" inputmode="numeric"></label>
  <label class="field">Компрессор<select id="cl-filter-drive"><option value="">Любой</option><option value="inv">Инвертор</option><option value="off">On/Off</option></select></label>
  <label class="field">Wi-Fi<select id="cl-filter-wifi"><option value="">Любой</option><option value="built">Встроен</option><option value="module">Отдельный модуль</option></select></label>
  <label class="field">Мин. шум внутри, дБ<select id="cl-filter-noise"><option value="">Любой</option><option value="22">До 22</option><option value="26">До 26</option><option value="30">До 30</option></select></label></div>`;
- html=html.includes('<div id="area-selection"') ? html.replace('<div id="area-selection"',climateFilters+'<div id="area-selection"') : html.replace('<p class="filter-help"',climateFilters+'<p class="filter-help"');
+ if(!modern)html=html.includes('<div id="area-selection"') ? html.replace('<div id="area-selection"',climateFilters+'<div id="area-selection"') : html.replace('<p class="filter-help"',climateFilters+'<p class="filter-help"');
 
  html=html.replace(/<nav class="mobile-conversion"[\s\S]*?<\/nav>/g,'');
  if(!html.includes('class="sticky-contact"'))html=html.replace('</body>',"<nav class=\"sticky-contact\" aria-label=\"Быстрая связь\"><div class=\"wrap sticky-contact-inner\"><div class=\"sticky-contact-info\"><a href=\"tel:+375291933373\" class=\"sticky-contact-number\">+375 (29) 193-33-73</a><span>Ежедневно 9:00–19:00</span></div><a class=\"btn sticky-call\" href=\"tel:+375291933373\" aria-label=\"Позвонить в Айсик Бел\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" width=\"19\" height=\"19\"><path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2l-1.3 1.3a16 16 0 0 0 6.1 6.1l1.3-1.3a2 2 0 0 1 2-.6l3 .7a2 2 0 0 1 1.7 2z\"/></svg>Позвонить</a></div><a class=\"sticky-callback\" href=\"https://minsk-air-studio.kukresh.chatgpt.site/contacts#selection\">Заказать звонок</a></nav>"+'</body>');
@@ -52,7 +56,7 @@ for(const path of urls){
    const target=live+'/contacts#selection?model='+encodeURIComponent(model.brand+' '+model.model);
    html=html.replace(/(class="sticky-callback" href=")[^"]+/, (_,a)=>a+target);
  }
- if(path==='/'||/^\/catalog(?:\/page\/\d+)?$/.test(path)){const pool=path==='/'?photoCatalog.filter(p=>p.productType==='Настенные'):photoCatalog;const page=Number(path.match(/\/page\/(\d+)/)?.[1]||1);html=html.replace(/(<div class="products" id="products">)[\s\S]*?(<\/div><div class="empty")/,(_,a,b)=>a+pool.slice((page-1)*24,path==='/'?8:page*24).map(path==='/'?p=>homeCard(p,true):productCard).join('')+b);}
+ if(modern)html=html.replace('</head>','<link rel="stylesheet" href="/shop.css"></head>');
 
  // Collect personal information only on the server-backed site.
  html=html.replace(/<form\b[\s\S]*?<\/form>/g,form=>form.includes('id="checkout-form"')?`<div class="cart-checkout"><p>Для подбора и отправки заявки перейдите к оформлению.</p><a class="btn" href="${live}/contacts">Оставить заявку</a></div>`:`<div class="pages-order"><a class="btn" href="${live}/contacts#selection">Заказать звонок</a></div>`);
@@ -61,16 +65,16 @@ for(const path of urls){
 }
 if(rendered!==photoCatalog.length)throw Error('Product count mismatch '+rendered);
 console.log('Verified product pages: '+rendered);
-for(const name of ['brand-room.webp','brand.css','brand.js','detail.js','detail.css','detail-facts.js','living.webp','blue.js','blue.css','climate.css','sky.webp','cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg','split-system-illustration.svg'])copyFileSync('public/'+name,out+'/'+name);
+for(const name of ['brand-room.webp','brand.css','brand.js','detail.js','detail.css','detail-facts.js','living.webp','blue.js','blue.css','climate.css','shop.css','shop-home.css','shop-ui.js','shop-card.js','sky.webp','cart.js','product-card.js','product-specs.js','store.css','store-products.json','conditioner.svg','mobile-ac.svg','equipment.svg','favicon.svg','split-system-illustration.svg'])copyFileSync('public/'+name,out+'/'+name);
 if(existsSync('public/model-photos'))cpSync('public/model-photos',out+'/model-photos',{recursive:true});
 if(existsSync('public/photo-sync-report.json'))copyFileSync('public/photo-sync-report.json',out+'/photo-sync-report.json');
 let js=readFileSync('public/store.js','utf8');
-js=js.replace("const catalogPool=()=>homeWallOnly?", "const fixedBrand=document.querySelector('meta[name=catalog-brand]')?.content;const catalogPool=()=>fixedBrand?products.filter(p=>p.brand===fixedBrand):homeWallOnly?").replace("$('#sort').value='default';","if(fixedBrand)$('#brand').value=fixedBrand;$('#sort').value='default';");
-js=js.replace('const pageSize=24;', "const pageSize=document.querySelector('#sky-picks')?8:24;");
+js="import {shopLead} from './shop-ui.js';\n"+js;
+js=js.replace("const catalogPool=()=>homeWallOnly&&!isShopFavorites()?", "const fixedBrand=document.querySelector('meta[name=catalog-brand]')?.content;const catalogPool=()=>fixedBrand?products.filter(p=>p.brand===fixedBrand):homeWallOnly&&!isShopFavorites()?").replace("$('#sort').value='default';","if(fixedBrand)$('#brand').value=fixedBrand;$('#sort').value='default';");
 js=js.replace('void prepareProtection().catch(()=>{});','');
 js=js.replace("$('#checkout-form').addEventListener", "$('#checkout-form')?.addEventListener");
 js=js.replace("$('#cart-summary').hidden=!cart.length;", "$('#cart-summary').hidden=!cart.length;");
-js=js.replace("if(target.hasAttribute('data-lead')){",`if(target.hasAttribute('data-lead')){ location.href='${live}/contacts#selection'+(location.pathname.includes('/catalog/product/')&&target.dataset.lead?'?model='+encodeURIComponent(target.dataset.lead.replace(/^Подбор /,'')):''); return;`);
+js=js.replace("if(target.hasAttribute('data-lead')){",`if(target.hasAttribute('data-lead')){ location.href='${live}/contacts#selection'+(shopActive?shopLead(target):location.pathname.includes('/catalog/product/')&&target.dataset.lead?'?model='+encodeURIComponent(target.dataset.lead.replace(/^Подбор /,'')):''); return;`);
 js=js.replace('function renderCart() {',`function renderCart() { const checkout=$('.cart-checkout'); if(checkout) checkout.innerHTML='<a class="btn" id="pages-checkout" href="#">Перейти к оформлению</a><p class="small">Заявку примет основной сайт.</p>';`);
 js=js.replace("if(target.hasAttribute('data-catalog-page'))",`if(target.id==='pages-checkout'){event.preventDefault();location.href='${live}/#cart='+encodeURIComponent(JSON.stringify(cart));return;} if(target.hasAttribute('data-catalog-page'))`);
 js=js.replaceAll("fetch('/store-products.json'",`fetch('${base}/store-products.json'`);
